@@ -47,5 +47,7 @@ The planner reads the **Remarks** column, written like this:
 - Public holidays: `08th - First day of Ramadan`, `Eid Al Adha - 17th`
 - Anything else without a date (e.g. `Q1 Outing last week`) becomes that month's note.
 
-Syncing again never duplicates anything. Vacations removed from the sheet are removed from the planner, but only ones that came from the sheet. Vacations added in the planner by hand are never touched.
+**The sheet is the master copy.** After a sync the planner matches the sheet exactly for that year: vacations, birthdays, Maldives public holidays and month notes that aren't in the sheet are replaced or removed, including ones added by hand on the website. Blackout dates, international holidays and other years are kept. Syncing again never duplicates anything.
+
+Write every public holiday as text in the Remarks (e.g. `03rd - Victory Day`). The planner reads text, not cell colours.
 

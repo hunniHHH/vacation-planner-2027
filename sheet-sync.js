@@ -148,6 +148,9 @@ export function parseSheet(rows, opts) {
         out.leaves.push({ staff: st.id, type, start: rg.start, end: rg.end, note });
         continue;
       }
+      if (!st && hasDay && (/\bAL\b/.test(line) || /\bleave\b/i.test(line) || /\(\s*\d{1,2}\s*(st|nd|rd|th)?[^)]*[-–][^)]*\)/i.test(line))) {
+        out.warnings.push(`${cap(MFULL[month])}: “${line}” — name not found in the team list (add them in Settings → Team first)`); continue;
+      }
       if (/outing|week|meeting|training|party|audit|visit/i.test(line) || !hasDay) {
         if (st && !hasDay) { out.warnings.push(`${cap(MFULL[month])}: “${line}” has no dates`); continue; }
         (notes[month + 1] = notes[month + 1] || []).push(line);

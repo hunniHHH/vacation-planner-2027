@@ -743,41 +743,52 @@ async function fetchSheetRows(url){
 const fridaysIn=(a,b)=>eachDay(a,b).filter(d=>dow(d)===5);
 const isSheetLeave=id=>/^(sheet|gs)-/.test(id);
 function planSync(P){
-  const ops=[], sum={add:[],upd:[],del:[],same:0,bd:[],hol:[],notes:[]}, kept=new Set(), now=Date.now();
-  const src=S.leaves.filter(l=>isSheetLeave(l.id));
+  // The Google Sheet is the master copy: after a sync the planner matches it exactly
+  // (vacations, birthdays, Maldives public holidays and month notes of that year).
+  const ops=[], sum={add:[],upd:[],del:[],same:0,bd:[],bdDel:[],hol:[],holDel:[],notes:[],notesDel:[]}, kept=new Set(), now=Date.now();
+  const Y=String(P.year||YEAR), inYear=l=>String(l.start).slice(0,4)===Y||String(l.end).slice(0,4)===Y;
+  const pool=S.leaves.filter(inYear);
   P.leaves.forEach(p=>{
     if(!staffOf(p.staff))return;
-    const same=S.leaves.find(l=>l.staff===p.staff&&l.start===p.start&&l.end===p.end);
+    const same=pool.find(l=>!kept.has(l.id)&&l.staff===p.staff&&l.start===p.start&&l.end===p.end);
     if(same){kept.add(same.id);
-      if(isSheetLeave(same.id)&&((same.note||"")!==p.note||same.type!==p.type)){ops.push(["u","leaves",same.id,{note:p.note,type:p.type,updatedBy:S.me,updatedAt:now}]);sum.upd.push({p,was:same})}
+      if((same.note||"")!==p.note||same.type!==p.type){ops.push(["u","leaves",same.id,{note:p.note,type:p.type,updatedBy:S.me,updatedAt:now}]);sum.upd.push({p,was:same})}
       else sum.same++; return;}
-    const moved=src.find(l=>!kept.has(l.id)&&l.staff===p.staff&&(l.start===p.start||l.end===p.end));
+    // same person, overlapping dates -> the sheet's dates replace the website's
+    const moved=pool.find(l=>!kept.has(l.id)&&l.staff===p.staff&&!(l.end<p.start||l.start>p.end));
     if(moved){kept.add(moved.id);ops.push(["s","leaves",moved.id,{staff:p.staff,type:p.type,start:p.start,end:p.end,off:fridaysIn(p.start,p.end),note:p.note,createdBy:moved.createdBy||S.me,createdAt:moved.createdAt||now,updatedBy:S.me,updatedAt:now}]);sum.upd.push({p,was:moved});return}
-    const id="gs-"+p.staff+"-"+p.start; kept.add(id);
+    let id="gs-"+p.staff+"-"+p.start; if(S.leaves.some(l=>l.id===id&&!kept.has(id)))id+="-"+uid().slice(-4); kept.add(id);
     ops.push(["s","leaves",id,{staff:p.staff,type:p.type,start:p.start,end:p.end,off:fridaysIn(p.start,p.end),note:p.note,createdBy:S.me,createdAt:now,updatedBy:S.me,updatedAt:now}]); sum.add.push({p});
   });
-  if(P.leaves.length) src.filter(l=>!kept.has(l.id)).forEach(l=>{ops.push(["d","leaves",l.id]);sum.del.push({p:l})});
-  P.birthdays.forEach(b=>{const st=staffOf(b.staff); if(st&&b.mmdd&&st.birthday!==b.mmdd){ops.push(["u","staff",st.id,{birthday:b.mmdd}]);sum.bd.push({st,mmdd:b.mmdd,was:st.birthday})}});
-  const mv=S.holidays.filter(h=>h.kind!=="intl");
-  P.holidays.forEach(h=>{
-    if(mv.some(x=>x.date===h.date))return;
-    const k=holidayKeys(h.name), mo=h.date.slice(0,7);
-    const old=mv.find(x=>String(x.date).slice(0,7)===mo&&[...holidayKeys(x.name)].some(w=>k.has(w)));
-    if(old){ops.push(["d","holidays",old.id]);ops.push(["s","holidays",h.date,{date:h.date,name:old.name,tentative:false,kind:"mv"}]);sum.hol.push({h,was:old})}
-    else {ops.push(["s","holidays",h.date,{date:h.date,name:h.name,tentative:false,kind:"mv"}]);sum.hol.push({h})}
-  });
-  const notes={...((S.config&&S.config.notes)||{})}; let nch=false;
-  Object.entries(P.notes).forEach(([m,v])=>{if(notes[m]!==v){notes[m]=v;nch=true;sum.notes.push({m,v})}});
+  if(P.leaves.length) pool.filter(l=>!kept.has(l.id)).forEach(l=>{ops.push(["d","leaves",l.id]);sum.del.push({p:l})});
+  // birthdays
+  const bdIn=new Map(P.birthdays.map(b=>[b.staff,b]));
+  S.staff.forEach(st=>{const b=bdIn.get(st.id);
+    if(b&&b.mmdd&&st.birthday!==b.mmdd){ops.push(["u","staff",st.id,{birthday:b.mmdd}]);sum.bd.push({st,mmdd:b.mmdd,was:st.birthday})}
+    else if(!b&&st.birthday&&P.birthdays.length){ops.push(["u","staff",st.id,{birthday:""}]);sum.bdDel.push({st})}});
+  // Maldives public holidays of that year
+  const mv=S.holidays.filter(h=>h.kind!=="intl"&&String(h.date).startsWith(Y)), want=new Map(P.holidays.map(h=>[h.date,h]));
+  if(P.holidays.length){
+    mv.forEach(x=>{const h=want.get(x.date);
+      if(!h){ops.push(["d","holidays",x.id]);sum.holDel.push({x})}
+      else if(x.name!==h.name||x.tentative||x.id!==x.date){if(x.id!==x.date)ops.push(["d","holidays",x.id]);ops.push(["s","holidays",h.date,{date:h.date,name:h.name,tentative:false,kind:"mv"}]);sum.hol.push({h,was:x})}});
+    P.holidays.forEach(h=>{if(!mv.some(x=>x.date===h.date)){ops.push(["s","holidays",h.date,{date:h.date,name:h.name,tentative:false,kind:"mv"}]);sum.hol.push({h})}});
+  }
+  // month notes: exactly the sheet's
+  const cur=(S.config&&S.config.notes)||{}, notes={};
+  for(let m=1;m<=12;m++){const v=P.notes[m]||P.notes[String(m)]||""; if(v)notes[m]=v;
+    if(v&&cur[m]!==v)sum.notes.push({m,v}); else if(!v&&cur[m])sum.notesDel.push({m,v:cur[m]});}
   const base=S.config&&Array.isArray(S.config.types)?S.config:SEED.config;
   const T=base.types.map(t=>t.code==="RR"&&/^R&R/i.test(t.label)?{...t,label:"Annual Leave",color:"#F4A261"}:t);
-  ops.push(["m","config","app",{year:base.year||P.year||YEAR,types:T,notes,sheetImported:true,sheetSyncedAt:now}]);
-  return {ops,sum,changes:sum.add.length+sum.upd.length+sum.del.length+sum.bd.length+sum.hol.length+sum.notes.length};
+  ops.push(["c","config","app",{year:base.year||P.year||YEAR,types:T,notes,sheetImported:true,sheetSyncedAt:now}]);
+  const n=k=>sum[k].length;
+  return {ops,sum,changes:n("add")+n("upd")+n("del")+n("bd")+n("bdDel")+n("hol")+n("holDel")+n("notes")+n("notesDel")};
 }
 function openSync(){
   if(!S.isEditor)return;
   const url=(S.config&&S.config.sheetUrl)||DEFAULT_SHEET;
   const sc=modal(`<div class="mhd"><h3>📄 Sync from Google Sheet</h3><button class="xbtn" data-close>×</button></div>
-  <div class="mbd" id="syB"><div class="hint">Paste the link of the team’s annual calendar sheet. The planner reads the <b>Remarks</b> column — vacations like “Naaim AL (13th February - 06th March)”, birthdays, public holidays and outings — and shows you what will change before anything is saved.</div>
+  <div class="mbd" id="syB"><div class="hint">Paste the link of the team’s annual calendar sheet. The planner reads the <b>Remarks</b> column — vacations like “Naaim AL (13th February - 06th March)”, birthdays, public holidays and outings — and shows you what will change before anything is saved.<br><b>The sheet is the master copy:</b> anything in the planner for that year that isn’t in the sheet is replaced or removed. Blackouts and international holidays are kept.</div>
   <div><span class="lbl">Google Sheet link</span><input class="in" id="syU" value="${esc(url)}" placeholder="https://docs.google.com/spreadsheets/d/…"></div>
   <div class="hint">The sheet must be shared as <b>Anyone with the link → Viewer</b>.</div><div class="parsed" id="syE"></div></div>
   <div class="mft">${!(S.config&&S.config.sheetImported)?`<button class="btn sm" id="syOld" title="Use the copy of the sheet saved with the planner">Use saved copy</button>`:""}<span style="flex:1"></span><button class="btn" data-close>Cancel</button><button class="btn pri" id="syGo">Read sheet</button></div>`,"wide");
@@ -797,14 +808,17 @@ function showSyncPreview(url,P){
   const row=(tag,cls,txt)=>`<div class="sp-row"><span class="tg ${cls}">${tag}</span><span>${txt}</span></div>`;
   const sec=(title,n,body)=>n?`<div class="sp-sec"><h4>${title}<em>${n}</em></h4>${body}</div>`:"";
   const L=x=>`<b>${esc(sn(x.staff))}</b> ${esc(fmtRange(x.start,x.end))}${x.note?` <span class="hint">· ${esc(x.note)}</span>`:""}`;
-  const body=`<div class="alert blue"><span class="ai">📄</span><div>Found <b>${P.leaves.length}</b> vacations, <b>${P.birthdays.filter(b=>b.mmdd).length}</b> birthdays, <b>${P.holidays.length}</b> public holidays and <b>${Object.keys(P.notes).length}</b> month notes in the sheet (${P.year}).</div></div>
+  const body=`<div class="alert blue"><span class="ai">📄</span><div>The sheet is the master copy — after this sync the planner will match it exactly. Found <b>${P.leaves.length}</b> vacations, <b>${P.birthdays.filter(b=>b.mmdd).length}</b> birthdays, <b>${P.holidays.length}</b> public holidays and <b>${Object.keys(P.notes).length}</b> month notes in the sheet (${P.year}).</div></div>
     ${plan.changes?"":`<div class="alert amber"><span class="ai">✓</span><div><b>Everything is already up to date.</b></div></div>`}
     ${sec("New vacations",s.add.length,s.add.map(x=>row("new","new",L(x.p))).join(""))}
     ${sec("Changed vacations",s.upd.length,s.upd.map(x=>row("update","upd",L(x.p)+` <span class="hint">(was ${esc(fmtRange(x.was.start,x.was.end))})</span>`)).join(""))}
-    ${sec("Removed (no longer in the sheet)",s.del.length,s.del.map(x=>row("remove","del",L(x.p))).join(""))}
+    ${sec("Removed vacations (not in the sheet)",s.del.length,s.del.map(x=>row("remove","del",L(x.p))).join(""))}
     ${sec("Birthdays",s.bd.length,s.bd.map(x=>row(x.was?"update":"new",x.was?"upd":"new",`🎂 <b>${esc(nick(x.st))}</b> ${esc(fmtBd(x.mmdd))}`)).join(""))}
-    ${sec("Public holidays",s.hol.length,s.hol.map(x=>row(x.was?"date":"new",x.was?"upd":"new",`${esc(x.was?x.was.name:x.h.name)} → ${esc(fmtY(x.h.date))}${x.was?` <span class="hint">(was ${esc(fmt(x.was.date))})</span>`:""}`)).join(""))}
+    ${sec("Public holidays",s.hol.length,s.hol.map(x=>row(x.was?"update":"new",x.was?"upd":"new",`${esc(x.h.name)} · ${esc(fmtY(x.h.date))}${x.was&&x.was.name!==x.h.name?` <span class="hint">(was “${esc(x.was.name)}”)</span>`:""}`)).join(""))}
     ${sec("Month notes",s.notes.length,s.notes.map(x=>row("note","upd",`${MONTHS[x.m-1]}: ${esc(x.v)}`)).join(""))}
+    ${sec("Removed birthdays (not in the sheet)",s.bdDel.length,s.bdDel.map(x=>row("remove","del",`🎂 <b>${esc(nick(x.st))}</b> ${esc(fmtBd(x.st.birthday))}`)).join(""))}
+    ${sec("Removed public holidays (not in the sheet)",s.holDel.length,s.holDel.map(x=>row("remove","del",`${esc(x.x.name)} · ${esc(fmtY(x.x.date))}`)).join(""))}
+    ${sec("Removed month notes",s.notesDel.length,s.notesDel.map(x=>row("remove","del",`${MONTHS[x.m-1]}: ${esc(x.v)}`)).join(""))}
     ${s.same?`<div class="hint">${s.same} vacation${s.same===1?"":"s"} already match the sheet.</div>`:""}
     ${P.warnings.length?`<div class="alert red"><span class="ai">⚠️</span><div><b>Lines that couldn’t be read</b><br>${P.warnings.map(esc).join("<br>")}</div></div>`:""}`;
   const sc=modal(`<div class="mhd"><h3>📄 Review changes</h3><button class="xbtn" data-close>×</button></div><div class="mbd">${body}</div>
@@ -813,7 +827,8 @@ function showSyncPreview(url,P){
   sc.querySelector("#spGo").onclick=async()=>{
     const go=sc.querySelector("#spGo"); go.disabled=true; go.textContent="Saving…";
     try{const b=writeBatch(fs);
-      plan.ops.forEach(([k,c,id,d])=>{const r=fdoc(fs,c,id); if(k==="d")b.delete(r); else if(k==="s")b.set(r,d); else b.set(r,k==="m"?{...d,sheetUrl:url}:d,{merge:true})});
+      plan.ops.forEach(([k,c,id,d])=>{const r=fdoc(fs,c,id); if(k==="d")b.delete(r); else if(k==="s")b.set(r,d);
+        else if(k==="c")b.set(r,{...(S.config||{}),...d,sheetUrl:url}); else b.set(r,d,{merge:true})});
       await b.commit(); closeModal(); toast(plan.changes?`Synced ✓ ${s.add.length} new, ${s.upd.length} changed, ${s.del.length} removed`:"Already up to date ✓");
       try{await FDB.collection("log").doc(uid()).set({at:Date.now(),by:S.me,mgr:S.mgr?S.mgr.short:"",kind:"add",text:`synced from the Google Sheet: ${s.add.length} new vacations, ${s.upd.length} changed, ${s.del.length} removed, ${s.bd.length} birthdays, ${s.hol.length} holiday dates, ${s.notes.length} notes`})}catch(_){}
     }catch(e){toast("Sync failed: "+(e.code||e.message||"try again"),true);go.disabled=false;go.textContent="Apply changes"}
