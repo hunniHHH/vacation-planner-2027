@@ -463,6 +463,19 @@ body.plan .top{max-width:1132px}
 .yr.note{color:#262B45;font-style:normal;font-weight:600}
 .qtag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:6px;background:#17324D;color:#fff;margin-right:2px;vertical-align:1px}
 @media (max-width:760px){.qtag{font-size:8.5px;padding:0 4px}}
+/* quarter column (Q1–Q4), as in the sheet's column A */
+:root{--qw:46px}
+.yhead{grid-template-columns:var(--qw) var(--ycols)}
+.yq{display:grid;grid-template-columns:var(--qw) 1fr;border-top:2px solid rgba(255,255,255,.9)}
+.yq:first-of-type{border-top:0}
+.yqn{background:linear-gradient(180deg,#17324D,#1E3D5E);color:#fff;display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.18)}
+.yqn span{font-weight:800;font-size:15px;letter-spacing:.06em;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.yqm{min-width:0}
+.yqm .ym:first-child{border-top:0}
+@media (max-width:760px){
+  :root{--qw:22px;--ycols:28px 186px 1fr}
+  .yqn span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;padding:6px 1px;background:none;box-shadow:none;letter-spacing:.1em}
+}
 </style>
 </head>
 <body>
@@ -695,7 +708,8 @@ function drawPlan(){
     else chips.innerHTML="";
   }
   const lvColor=t=>isAnnual(t)?"var(--yp-lv)":`color-mix(in srgb, ${t.color} 45%, white)`;
-  let h=`<div class="yp-title"><h2>AIRPORT TEAM ANNUAL CALENDAR ${YEAR}</h2><div class="yp-key"><span><i style="background:var(--yp-lv)"></i>Annual leave</span><span><i style="background:var(--yp-hol)"></i>Public holiday</span><span><i style="background:var(--yp-bd)"></i>Birthday</span></div></div><div class="yhead"><div class="mo">Month</div><div class="wk">${WD.map(w=>`<span>${w[0]}</span>`).join("")}</div><div>Remarks</div></div>`;
+  let h=`<div class="yp-title"><h2>AIRPORT TEAM ANNUAL CALENDAR ${YEAR}</h2><div class="yp-key"><span><i style="background:var(--yp-lv)"></i>Annual leave</span><span><i style="background:var(--yp-hol)"></i>Public holiday</span><span><i style="background:var(--yp-bd)"></i>Birthday</span></div></div><div class="yhead"><div class="qh"></div><div class="mo">Month</div><div class="wk">${WD.map(w=>`<span>${w[0]}</span>`).join("")}</div><div>Remarks</div></div>`;
+  const mh=[];
   for(let m=0;m<12;m++){
     const first=new Date(YEAR,m,1).getDay(), n=dim(YEAR,m), mS=iso(YEAR,m,1), mE=iso(YEAR,m,n);
     let cells=""; for(let i=0;i<first;i++)cells+=`<div class="yd e"></div>`;
@@ -731,8 +745,9 @@ function drawPlan(){
       rem+=`<div class="yr note ${q&&qq&&line.toLowerCase().includes(qq)?"hit":""}"><i style="background:#17324D"></i><span>${q?`<b class="qtag">${q}</b> `:""}${esc(q?line.replace(/^\s*Q\s*[1-4]\s*[-–:]?\s*/i,""):line)}</span></div>`});
     if(!rem) rem=`<span class="yempty">—</span>`;
     if(S.isEditor) rem+=`<button class="yedit" data-note="${m+1}">${note?"✎ Edit note":"＋ Add note"}</button>`;
-    h+=`<div class="ym" style="--mh:${MHUE[m]};animation-delay:${m*45}ms"><div class="ymn">${MONTHS[m].toUpperCase()}${offCount?`<small>${offCount} days away</small>`:""}</div><div class="ydays">${cells}</div><div class="yrem">${rem}</div></div>`;
+    mh.push(`<div class="ym" style="--mh:${MHUE[m]};animation-delay:${m*45}ms"><div class="ymn">${MONTHS[m].toUpperCase()}${offCount?`<small>${offCount} days away</small>`:""}</div><div class="ydays">${cells}</div><div class="yrem">${rem}</div></div>`);
   }
+  for(let q=0;q<4;q++) h+=`<div class="yq"><div class="yqn"><span>Q${q+1}</span></div><div class="yqm">${mh.slice(q*3,q*3+3).join("")}</div></div>`;
   h+=`<div class="ylegend"><span><i style="background:var(--yp-lv)"></i>Annual leave</span><span><i style="background:var(--yp-hol)"></i>Public holiday</span><span><i style="background:var(--yp-bd)"></i>Birthday</span><span><i style="background:repeating-linear-gradient(135deg,#F9D3B2 0 3px,#FDEBDC 3px 6px)"></i>Day off during leave</span><span><i style="background:#17324D"></i>Team outing / note</span><span><i style="box-shadow:inset 0 0 0 2px #E77B7E;background:#fff"></i>Blackout</span><span><i style="background:#fff;position:relative"><b style="position:absolute;top:2px;left:3px;width:5px;height:5px;border-radius:50%;background:#8B6CD9"></b></i>International</span></div>`;
   if(!planAnimated){planAnimated=true;document.body.classList.add("anim");setTimeout(()=>document.body.classList.remove("anim"),1400)}
   body.innerHTML=h;
