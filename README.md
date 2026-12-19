@@ -57,5 +57,6 @@ Write every public holiday as text in the Remarks (e.g. `03rd - Victory Day`). T
 - Like the sheet: everyone starts with the entitlement in the Q tabs (30). In a leave, **Fridays are days off (DO, not deducted)** and **public holidays count as AL**.
 - **Balance today** goes down as each leave day is taken; **after planned leave** shows what is left once every booked vacation is taken (the sheet's year-end BLNC).
 - **Team by month** shows DO / AL / BLNC per person for the month, like the Q tabs.
-- On sync, the planner checks the Q tabs' BLNC against the dates and lists any month that doesn't add up.
+- **Advance leave** (days taken early, e.g. Hamdhoon 10 days from April) is deducted from that month on. The sync detects it from the Q tabs: a constant drop in BLNC that the dates do not explain. Managers can also set it in Settings → Team & balances.
+- On sync, the planner checks the Q tabs' BLNC against the dates and lists any month that still does not add up.
 

@@ -638,14 +638,19 @@ function balances(st,upto){
   types().forEach(t=>{const ent=(st&&st.ent&&st.ent[t.code]!=null)?+st.ent[t.code]:+(t.def||0);out[t.code]={ent,used:0,taken:0,t}});
   S.leaves.filter(l=>l.staff===st.id).forEach(l=>{ const k=typeOf(l.type).code; if(!out[k])return; if(l.end<y0||l.start>y1)return;
     out[k].used+=leaveCalc(l,y0,y1).counted; if(today>=y0) out[k].taken+=leaveCalc(l,y0,today<y1?today:y1).counted;});
+  // advance leave already taken (e.g. Hamdhoon: 10 days, deducted from April)
+  const adv=advOf(st), ak=annualType()&&annualType().code;
+  if(adv.days&&out[ak]){out[ak].adv=adv.days; out[ak].used+=adv.days; if(today>=iso(YEAR,adv.month-1,1)) out[ak].taken+=adv.days;}
   return out;
 }
+const advOf=st=>{const a=(st&&st.adv)||{};return {days:Math.max(0,+a.days||0),month:Math.min(12,Math.max(1,+a.month||1)),note:a.note||"Advance leave"}};
 // running balance at the end of month m (0-11), like the sheet's BLNC column
 function monthStats(st,m){
   const t=annualType(), b=balances(st)[t.code]; if(!b)return {do:0,al:0,bal:0};
   const mS=iso(YEAR,m,1), mE=iso(YEAR,m,dim(YEAR,m)), y0=YEAR+"-01-01"; let dOff=0,al=0,cum=0;
   S.leaves.filter(l=>l.staff===st.id&&typeOf(l.type).code===t.code&&!(l.end<y0||l.start>mE)).forEach(l=>{
     const inM=leaveCalc(l,mS,mE); dOff+=inM.off; al+=inM.counted; cum+=leaveCalc(l,y0,mE).counted;});
+  const adv=advOf(st); if(adv.days&&adv.month<=m+1)cum+=adv.days;
   return {do:dOff,al,bal:b.ent-cum};
 }
 
@@ -884,21 +889,32 @@ function planSync(P){
     (Q.months[firstM]||[]).forEach(x=>{const st=findStaff(x); if(!st||x.bal==null)return;
       const ent=x.bal+(x.al||0); const cur=(st.ent&&st.ent[ann]!=null)?+st.ent[ann]:+((T.find(t=>t.code===ann)||{}).def||30);
       if(ent>0&&ent!==cur){ops.push(["u","staff",st.id,{ent:{[ann]:ent}}]);sum.ent.push({st,ent,was:cur})}});
-    // check the sheet's monthly balances against the planner's own count (Fridays = DO, holidays count as AL)
+    // check the sheet's monthly balances against the planner's own count (Fridays = DO, holidays count as AL).
+    // A constant drop the dates don't explain, from some month onward, is advance leave (e.g. Hamdhoon: 10 days from April).
+    sum.adv=[];
     const entOf=st=>{const e=sum.ent.find(z=>z.st.id===st.id);return e?e.ent:((st.ent&&st.ent[ann]!=null)?+st.ent[ann]:+((T.find(t=>t.code===ann)||{}).def||30))};
     const lv=P.leaves.filter(l=>l.type===ann||/^(AL|RR)$/i.test(l.type));
     const cnt=(l,a,b)=>eachDay(l.start,l.end).filter(d=>d>=a&&d<=b&&dow(d)!==5).length;
-    Object.entries(Q.months).forEach(([mm,rowsM])=>{const m=+mm-1;
-      if(!rowsM.length||rowsM.every(r=>!r.bal&&!r.al))return; // empty month block
-      const mS=iso(YEAR,m,1),mE=iso(YEAR,m,dim(YEAR,m)),y0=YEAR+"-01-01";
-      rowsM.forEach(x=>{const st=findStaff(x); if(!st||x.bal==null)return; if(sum.balDiff.some(d=>d.st.id===st.id))return;
-        const mine=lv.filter(l=>l.staff===st.id), alM=mine.reduce((a,l)=>a+cnt(l,mS,mE),0), cum=mine.reduce((a,l)=>a+cnt(l,y0,mE),0), exp=entOf(st)-cum;
-        if(exp!==x.bal||(x.al||0)!==alM)sum.balDiff.push({st,m,sheetBal:x.bal,sheetAl:x.al||0,bal:exp,al:alM})});
+    const months=Object.keys(Q.months).map(Number).sort((a,b)=>a-b).filter(mm=>{const r=Q.months[mm];return r.length&&!r.every(x=>!x.bal&&!x.al)});
+    const per={};
+    months.forEach(mm=>{const m=mm-1,mS=iso(YEAR,m,1),mE=iso(YEAR,m,dim(YEAR,m)),y0=YEAR+"-01-01";
+      Q.months[mm].forEach(x=>{const st=findStaff(x); if(!st||x.bal==null)return;
+        const mine=lv.filter(l=>l.staff===st.id), alM=mine.reduce((a,l)=>a+cnt(l,mS,mE),0), cum=mine.reduce((a,l)=>a+cnt(l,y0,mE),0);
+        (per[st.id]=per[st.id]||{st,rows:[]}).rows.push({m,sheetBal:x.bal,sheetAl:x.al||0,al:alM,exp:entOf(st)-cum})});
+    });
+    Object.values(per).forEach(({st,rows})=>{
+      const gap=rows.map(r=>r.exp-r.sheetBal), first=gap.findIndex(g=>g!==0);
+      let adv={days:0,month:1};
+      if(first>=0&&gap[first]>0&&gap.slice(first).every(g=>g===gap[first])&&rows.slice(first).every(r=>r.sheetAl===r.al)) adv={days:gap[first],month:rows[first].m+1};
+      const cur=advOf(st);
+      if(adv.days!==cur.days||(adv.days&&adv.month!==cur.month)){ops.push(["u","staff",st.id,{adv:adv.days?{days:adv.days,month:adv.month,note:"Advance leave"}:{days:0,month:1,note:""}}]);sum.adv.push({st,adv,was:cur})}
+      const bad=rows.find(r=>(r.exp-(adv.days&&r.m+1>=adv.month?adv.days:0))!==r.sheetBal||r.sheetAl!==r.al);
+      if(bad)sum.balDiff.push({st,m:bad.m,sheetBal:bad.sheetBal,sheetAl:bad.sheetAl,bal:bad.exp-(adv.days&&bad.m+1>=adv.month?adv.days:0),al:bad.al});
     });
   }
   ops.push(["c","config","app",{year:base.year||P.year||YEAR,types:T,notes,sheetImported:true,sheetSyncedAt:now}]);
   const n=k=>sum[k].length;
-  return {ops,sum,changes:n("add")+n("upd")+n("del")+n("bd")+n("bdDel")+n("hol")+n("holDel")+n("notes")+n("notesDel")+n("team")+n("ent")};
+  return {ops,sum,changes:n("add")+n("upd")+n("del")+n("bd")+n("bdDel")+n("hol")+n("holDel")+n("notes")+n("notesDel")+n("team")+n("ent")+((sum.adv||[]).length)};
 }
 function openSync(){
   if(!S.isEditor)return;
@@ -936,8 +952,9 @@ function showSyncPreview(url,P){
     ${sec("Removed public holidays (not in the sheet)",s.holDel.length,s.holDel.map(x=>row("remove","del",`${esc(x.x.name)} · ${esc(fmtY(x.x.date))}`)).join(""))}
     ${sec("Removed month notes",s.notesDel.length,s.notesDel.map(x=>row("remove","del",`${MONTHS[x.m-1]}: ${esc(x.v)}`)).join(""))}
     ${sec("Team details (from the Q tabs)",s.team.length,s.team.map(x=>row("update","upd",`<b>${esc(nick(x.st))}</b> ${Object.entries(x.ch).map(([k,v])=>`${k==="empId"?"ID":k}: ${esc(v)}`).join(" · ")}`)).join(""))}
+    ${sec("Advance leave (from the sheet’s balance)",(s.adv||[]).length,(s.adv||[]).map(x=>row(x.adv.days?"update":"remove",x.adv.days?"upd":"del",x.adv.days?`<b>${esc(nick(x.st))}</b> ${x.adv.days} days advance, deducted from ${MONTHS[x.adv.month-1]}`:`<b>${esc(nick(x.st))}</b> advance leave cleared`)).join(""))}
     ${sec("Leave entitlement",s.ent.length,s.ent.map(x=>row("update","upd",`<b>${esc(nick(x.st))}</b> ${x.ent} days <span class="hint">(was ${x.was})</span>`)).join(""))}
-    ${P.Q?(s.balDiff.length?`<div class="alert amber"><span class="ai">🧮</span><div><b>The sheet’s balance doesn’t add up for ${s.balDiff.length} ${s.balDiff.length===1?"person":"people"}</b> — the planner uses its own count (Fridays = DO, holidays inside leave = AL). Please check the sheet:<br>${s.balDiff.map(d=>`<b>${esc(nick(d.st))}</b>, ${MONTHS[d.m]}: sheet says AL ${d.sheetAl} → balance ${d.sheetBal}; the dates give AL ${d.al} → balance ${d.bal}`).join("<br>")}</div></div>`:`<div class="alert blue"><span class="ai">🧮</span><div>Leave balances in the Q1–Q4 tabs match the planner’s count ✓</div></div>`):`<div class="hint">The Q1–Q4 tabs couldn’t be read, so balances weren’t checked.</div>`}
+    ${P.Q?(s.balDiff.length?`<div class="alert amber"><span class="ai">🧮</span><div><b>The sheet’s balance doesn’t add up for ${s.balDiff.length} ${s.balDiff.length===1?"person":"people"}</b> — the planner uses its own count (Fridays = DO, holidays inside leave = AL). Please check the sheet:<br>${s.balDiff.map(d=>`<b>${esc(nick(d.st))}</b>, ${MONTHS[d.m]}: sheet says AL ${d.sheetAl} → balance ${d.sheetBal}; the dates give AL ${d.al} → balance ${d.bal}`).join("<br>")}<br><span class="hint">Fix the dates or numbers in the sheet, then sync again.</span></div></div>`:`<div class="alert blue"><span class="ai">🧮</span><div>Leave balances in the Q1–Q4 tabs match the planner’s count ✓</div></div>`):`<div class="hint">The Q1–Q4 tabs couldn’t be read, so balances weren’t checked.</div>`}
     ${s.same?`<div class="hint">${s.same} vacation${s.same===1?"":"s"} already match the sheet.</div>`:""}
     ${P.warnings.length?`<div class="alert red"><span class="ai">⚠️</span><div><b>Lines that couldn’t be read</b><br>${P.warnings.map(esc).join("<br>")}</div></div>`:""}`;
   const sc=modal(`<div class="mhd"><h3>📄 Review changes</h3><button class="xbtn" data-close>×</button></div><div class="mbd">${body}</div>
@@ -986,7 +1003,7 @@ function personHero(){
   const b=balances(st);
   return `<div class="card hero"><div class="av" style="background:${avColor(st.id)}">${esc(initials(st.name))}</div>
   <div><h2>${esc(st.name)}</h2><div class="sub">${esc(st.position||"")}${st.empId?" · "+esc(st.empId):""}</div></div>
-  <div class="bals">${Object.values(b).filter(x=>isAnnual(x.t)||x.ent||x.used).map(x=>{const now=x.ent-x.taken, plan=x.ent-x.used;return `<div class="bal ${plan<0?"neg":""}">${ring(now,x.ent,x.t.color)}<div><div class="bl">${esc(x.t.label)} · balance today</div><div class="bv">${now} of ${x.ent} <small>· ${x.taken} taken</small></div><div class="bl" style="margin-top:3px">After planned leave: <b style="color:${plan<0?"var(--red)":"var(--ink)"}">${plan}</b> <small>(${x.used} planned)</small></div></div></div>`}).join("")}</div></div>`;
+  <div class="bals">${Object.values(b).filter(x=>isAnnual(x.t)||x.ent||x.used).map(x=>{const now=x.ent-x.taken, plan=x.ent-x.used;return `<div class="bal ${plan<0?"neg":""}">${ring(now,x.ent,x.t.color)}<div><div class="bl">${esc(x.t.label)} · balance today</div><div class="bv">${now} of ${x.ent} <small>· ${x.taken} taken</small></div><div class="bl" style="margin-top:3px">After planned leave: <b style="color:${plan<0?"var(--red)":"var(--ink)"}">${plan}</b> <small>(${x.used-(x.adv||0)} planned${x.adv?` + ${x.adv} advance from ${MSHORT[advOf(st).month-1]}`:""})</small></div></div></div>`}).join("")}</div></div>`;
 }
 function yearView(){
   const per=S.sel!=="all"; let h=`<div class="year">`;
@@ -1263,12 +1280,18 @@ function openSettings(tab){
     B.innerHTML=`<div class="hint">Yearly entitlement per leave type. Balance = entitlement − AL days. Like the team’s sheet, Fridays inside a leave are days off (DO, not deducted) and public holidays inside a leave count as AL. The balance today goes down as each leave day is taken.</div>
     <div class="lst">${S.staff.map(s=>`<div class="li" style="flex-wrap:wrap"><span class="av" style="background:${avColor(s.id)};width:34px;height:34px;border-radius:10px;font-size:12px">${esc(initials(s.name))}</span>
       <div class="grow" style="min-width:180px"><input class="in" data-f="name" data-s="${esc(s.id)}" value="${esc(s.name)}" style="padding:7px 10px;font-weight:700"><div style="display:flex;gap:6px;margin-top:6px"><input class="in" data-f="empId" data-s="${esc(s.id)}" value="${esc(s.empId||"")}" placeholder="ID" style="padding:6px 10px;width:100px"><input class="in" data-f="position" data-s="${esc(s.id)}" value="${esc(s.position||"")}" placeholder="Position" style="padding:6px 10px"></div>
-      <div style="display:flex;gap:6px;margin-top:6px;align-items:center"><input class="in" data-f="nick" data-s="${esc(s.id)}" value="${esc(s.nick||"")}" placeholder="Short name" style="padding:6px 10px;width:130px"><label class="hint" style="display:flex;gap:6px;align-items:center">🎂<input class="in" type="date" data-bd="${esc(s.id)}" value="${s.birthday?YEAR+"-"+esc(s.birthday):""}" style="padding:5px 8px;width:auto"></label></div></div>
+      <div style="display:flex;gap:6px;margin-top:6px;align-items:center"><input class="in" data-f="nick" data-s="${esc(s.id)}" value="${esc(s.nick||"")}" placeholder="Short name" style="padding:6px 10px;width:130px"><label class="hint" style="display:flex;gap:6px;align-items:center">🎂<input class="in" type="date" data-bd="${esc(s.id)}" value="${s.birthday?YEAR+"-"+esc(s.birthday):""}" style="padding:5px 8px;width:auto"></label>
+        <label class="hint" style="display:flex;gap:5px;align-items:center" title="Leave already taken in advance, deducted from the balance from that month">Advance<input class="in" type="number" min="0" max="60" data-adv="${esc(s.id)}" value="${advOf(s).days||""}" placeholder="0" style="padding:5px 6px;width:56px">days from<select class="in" data-advm="${esc(s.id)}" style="padding:5px 4px;width:auto">${MSHORT.map((x,i)=>`<option value="${i+1}" ${advOf(s).month===i+1?"selected":""}>${x}</option>`).join("")}</select></label></div></div>
       <div class="ent">${types().map(t=>`<label>${esc(t.code)}<input class="in" type="number" min="0" data-ent="${esc(t.code)}" data-s="${esc(s.id)}" value="${s.ent&&s.ent[t.code]!=null?s.ent[t.code]:t.def||0}" style="padding:6px 8px"></label>`).join("")}</div>
       <button class="btn sm dan" data-rm="${esc(s.id)}">Remove</button></div>`).join("")}</div>
     <div class="card" style="padding:14px;box-shadow:none;display:flex;gap:8px;flex-wrap:wrap;align-items:end"><div style="flex:2;min-width:160px"><span class="lbl">New team member</span><input class="in" id="nN" placeholder="Full name"></div><div style="flex:1;min-width:100px"><span class="lbl">ID</span><input class="in" id="nI" placeholder="PA0000"></div><div style="flex:2;min-width:140px"><span class="lbl">Position</span><input class="in" id="nP" placeholder="Airport Executive"></div><button class="btn pri" id="nGo">Add</button></div>`;
     B.querySelectorAll("[data-f]").forEach(inp=>inp.onchange=async()=>{const s=staffOf(inp.dataset.s);const v=inp.value.trim().slice(0,80);if(!s||v===(s[inp.dataset.f]||""))return;
       await save(()=>S.db.collection("staff").doc(s.id).update({[inp.dataset.f]:v}),"settings",`changed ${inp.dataset.f==="empId"?"ID":inp.dataset.f==="nick"?"short name":inp.dataset.f} of ${s.name} to “${v}”`,true)});
+    const saveAdv=async id=>{const s=staffOf(id);const d=Math.max(0,Math.min(60,+B.querySelector(`[data-adv="${id}"]`).value||0));const mo=+B.querySelector(`[data-advm="${id}"]`).value||1;
+      const cur=advOf(s); if(d===cur.days&&(!d||mo===cur.month))return;
+      await save(()=>S.db.collection("staff").doc(s.id).update({adv:{days:d,month:mo,note:"Advance leave"}}),"settings",d?`set ${s.name}’s advance leave to ${d} days from ${MONTHS[mo-1]}`:`cleared ${s.name}’s advance leave`,true)};
+    B.querySelectorAll("[data-adv]").forEach(inp=>inp.onchange=()=>saveAdv(inp.dataset.adv));
+    B.querySelectorAll("[data-advm]").forEach(inp=>inp.onchange=()=>saveAdv(inp.dataset.advm));
     B.querySelectorAll("[data-bd]").forEach(inp=>inp.onchange=async()=>{const s=staffOf(inp.dataset.bd);const v=inp.value?inp.value.slice(5):"";if(v===(s.birthday||""))return;
       await save(()=>S.db.collection("staff").doc(s.id).update({birthday:v}),"settings",v?`set ${s.name}’s birthday to ${fmtBd(v)}`:`removed ${s.name}’s birthday`,true)});
     B.querySelectorAll("[data-ent]").forEach(inp=>inp.onchange=async()=>{const s=staffOf(inp.dataset.s);const v=Math.max(0,Math.min(365,+inp.value||0));

@@ -115,7 +115,12 @@ export const SEED = {
    "order": 9,
    "ent": {},
    "nick": "Hamdhoon",
-   "birthday": "07-05"
+   "birthday": "07-05",
+   "adv": {
+    "days": 10,
+    "month": 4,
+    "note": "Advance leave"
+   }
   }
  ],
  "holidays": [
@@ -451,7 +456,7 @@ export const SHEET = {
    "staff": "hunain-hussain",
    "type": "RR",
    "start": "2027-09-15",
-   "end": "2027-10-05",
+   "end": "2027-10-06",
    "off": [
     "2027-09-17",
     "2027-09-24",
@@ -531,7 +536,12 @@ export const SHEET = {
   },
   "abdullah-hamdhoon": {
    "nick": "Hamdhoon",
-   "birthday": "07-05"
+   "birthday": "07-05",
+   "adv": {
+    "days": 10,
+    "month": 4,
+    "note": "Advance leave"
+   }
   }
  },
  "notes": {
