@@ -64,7 +64,8 @@ export const SEED = {
    "position": "Airport Executive",
    "order": 4,
    "ent": {},
-   "nick": "Hunain"
+   "nick": "Hunain",
+   "birthday": "04-09"
   },
   {
    "id": "naaim-nazim",
@@ -496,7 +497,8 @@ export const SHEET = {
    "birthday": "05-25"
   },
   "hunain-hussain": {
-   "nick": "Hunain"
+   "nick": "Hunain",
+   "birthday": "04-09"
   },
   "naaim-nazim": {
    "nick": "Naaim",
