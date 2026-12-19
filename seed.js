@@ -520,10 +520,10 @@ export const SHEET = {
   }
  },
  "notes": {
-  "3": "Q1 team outing — last week of March",
-  "5": "Q2 team outing — second week of May",
-  "7": "Q3 team outing — second week of July",
-  "11": "Quarterly team outing — 4th week of November"
+  "3": "Q1 Outing last week",
+  "5": "Q2 Outing second week",
+  "7": "Q3 Outing second week",
+  "11": "Quarterly outing 04th week"
  },
  "removeHolidays": [
   "2027-03-10",

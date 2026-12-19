@@ -460,6 +460,9 @@ body.plan .top{max-width:1132px}
 .bdc .cake{background:rgba(255,255,255,.8)}
 .tl td.nm{background:rgba(255,255,255,.92)}
 @media (max-width:760px){.tl td.nm{min-width:96px}}
+.yr.note{color:#262B45;font-style:normal;font-weight:600}
+.qtag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:6px;background:#17324D;color:#fff;margin-right:2px;vertical-align:1px}
+@media (max-width:760px){.qtag{font-size:8.5px;padding:0 4px}}
 </style>
 </head>
 <body>
@@ -683,7 +686,7 @@ function bindPlan(){
 }
 function drawPlan(){
   const body=$("#ypBody"), chips=$("#ychips"); if(!body)return;
-  const M=planMatches(), ids=M?new Set(M.map(x=>x.id)):null, q=S.q.trim().toLowerCase();
+  const M=planMatches(), ids=M?new Set(M.map(x=>x.id)):null, q=S.q.trim().toLowerCase(), qq=q;
   // chips
   if(chips){
     if(M&&M.length){chips.innerHTML=M.map(st=>{const b=balances(st);const at=annualType();const rr=at&&b[at.code];const n=S.leaves.filter(l=>l.staff===st.id).length;
@@ -724,16 +727,19 @@ function drawPlan(){
     items.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
     const note=S.config&&S.config.notes&&S.config.notes[String(m+1)];
     let rem=items.map(x=>`<div class="yr ${x.hit?"hit":""}" ${x.lv?`data-leave="${esc(x.lv)}"`:""} style="${x.lv?"cursor:pointer":""}"><i style="background:${x.c}"></i><span>${x.h}</span></div>`).join("");
-    if(note) rem+=`<div class="yr note"><i style="background:#B7C3D9"></i><span>${esc(note)}</span></div>`;
+    if(note) String(note).split(/\s+·\s+|\n/).filter(Boolean).forEach(line=>{const q=qTag(line,m);
+      rem+=`<div class="yr note ${q&&qq&&line.toLowerCase().includes(qq)?"hit":""}"><i style="background:#17324D"></i><span>${q?`<b class="qtag">${q}</b> `:""}${esc(q?line.replace(/^\s*Q\s*[1-4]\s*[-–:]?\s*/i,""):line)}</span></div>`});
     if(!rem) rem=`<span class="yempty">—</span>`;
     if(S.isEditor) rem+=`<button class="yedit" data-note="${m+1}">${note?"✎ Edit note":"＋ Add note"}</button>`;
     h+=`<div class="ym" style="--mh:${MHUE[m]};animation-delay:${m*45}ms"><div class="ymn">${MONTHS[m].toUpperCase()}${offCount?`<small>${offCount} days away</small>`:""}</div><div class="ydays">${cells}</div><div class="yrem">${rem}</div></div>`;
   }
-  h+=`<div class="ylegend"><span><i style="background:var(--yp-lv)"></i>Annual leave</span><span><i style="background:var(--yp-hol)"></i>Public holiday</span><span><i style="background:var(--yp-bd)"></i>Birthday</span><span><i style="background:repeating-linear-gradient(135deg,#F9D3B2 0 3px,#FDEBDC 3px 6px)"></i>Day off during leave</span><span><i style="box-shadow:inset 0 0 0 2px #E77B7E;background:#fff"></i>Blackout</span><span><i style="background:#fff;position:relative"><b style="position:absolute;top:2px;left:3px;width:5px;height:5px;border-radius:50%;background:#8B6CD9"></b></i>International</span></div>`;
+  h+=`<div class="ylegend"><span><i style="background:var(--yp-lv)"></i>Annual leave</span><span><i style="background:var(--yp-hol)"></i>Public holiday</span><span><i style="background:var(--yp-bd)"></i>Birthday</span><span><i style="background:repeating-linear-gradient(135deg,#F9D3B2 0 3px,#FDEBDC 3px 6px)"></i>Day off during leave</span><span><i style="background:#17324D"></i>Team outing / note</span><span><i style="box-shadow:inset 0 0 0 2px #E77B7E;background:#fff"></i>Blackout</span><span><i style="background:#fff;position:relative"><b style="position:absolute;top:2px;left:3px;width:5px;height:5px;border-radius:50%;background:#8B6CD9"></b></i>International</span></div>`;
   if(!planAnimated){planAnimated=true;document.body.classList.add("anim");setTimeout(()=>document.body.classList.remove("anim"),1400)}
   body.innerHTML=h;
   body.querySelectorAll("[data-note]").forEach(b=>b.onclick=e=>{e.stopPropagation();openNote(+b.dataset.note)});
 }
+// "Q1 Outing last week" -> Q1 ; "Quarterly outing 04th week" in November -> Q4
+const qTag=(line,m)=>{const a=/\bQ\s*([1-4])\b/i.exec(line); if(a)return "Q"+a[1]; if(/quarter/i.test(line))return "Q"+(Math.floor(m/3)+1); return ""};
 const ord=n=>n+(n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th");
 const fmtBd=b=>{const m=/^(\d{2})-(\d{2})$/.exec(b||"");return m?ord(+m[2])+" "+MSHORT[+m[1]-1]:""};
 function fmtLong(a,b){const A=toD(a),B=toD(b);return ord(A.getDate())+(A.getMonth()!==B.getMonth()?" "+MSHORT[A.getMonth()]:"")+" – "+ord(B.getDate())+" "+MSHORT[B.getMonth()]}
@@ -1331,6 +1337,7 @@ async function exportExcel(){
       const items=S.leaves.filter(l=>staffOf(l.staff)&&!(l.end<mS||l.start>mE)).sort((a,b)=>a.start<b.start?-1:1).map(l=>{const c=leaveCalc(l);return `${staffOf(l.staff).name} — ${typeOf(l.type).label}: ${fmtRange(l.start,l.end)} (${c.counted} day${c.counted===1?"":"s"})${l.note?" · "+l.note:""}`});
       Object.values(holMap).filter(x=>x.date>=mS&&x.date<=mE).forEach(x=>items.push(`🇲🇻 Public holiday: ${x.name} — ${fmt(x.date)}`));
       boList.filter(b=>!(b.end<mS||b.start>mE)).forEach(b=>items.push(`⛔ Blackout: ${fmtRange(b.start,b.end)}${b.reason?" — "+b.reason:""}`));
+      {const nt=S.config&&S.config.notes&&S.config.notes[String(m+1)]; if(nt)String(nt).split(/\s+·\s+|\n/).filter(Boolean).forEach(x=>items.push(x));}
       items.forEach(txt=>{r++;ws.mergeCells(`D${r}:S${r}`);const x=ws.getCell("D"+r);x.value=txt;x.font=font();ws.getRow(r).height=25.5;x.alignment={vertical:"middle",wrapText:true}});
       // legend
       r+=2; const lg=[...types().map(t=>[codeOf(t),t.label,isAnnual(t)?"FFFF6D01":(XLS_FILL[t.code]||argb(t.color))]),["","Public holiday (header)","FF38761D"],["🎂","Birthday","FFFF00FF"],["","Blackout (header)","FFF4CCCC"]];
