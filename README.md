@@ -35,6 +35,8 @@ A shared calendar for the team's 2027 vacations. Everyone can view it. Only **Ar
 
 ## Google Sheet sync
 
+Sheet: **Vacation Calendar 2027** (CALENDAR tab + Q1–Q4 tabs).
+
 Areef or Alim can keep the planner in step with the team's Google Sheet ("AIRPORT TEAM ANNUAL CALENDAR").
 
 1. In Google Sheets: **Share → General access → Anyone with the link → Viewer**.
@@ -50,4 +52,10 @@ The planner reads the **Remarks** column, written like this:
 **The sheet is the master copy.** After a sync the planner matches the sheet exactly for that year: vacations, birthdays, Maldives public holidays and month notes that aren't in the sheet are replaced or removed, including ones added by hand on the website. Blackout dates, international holidays and other years are kept. Syncing again never duplicates anything.
 
 Write every public holiday as text in the Remarks (e.g. `03rd - Victory Day`). The planner reads text, not cell colours.
+
+### Leave balance
+- Like the sheet: everyone starts with the entitlement in the Q tabs (30). In a leave, **Fridays are days off (DO, not deducted)** and **public holidays count as AL**.
+- **Balance today** goes down as each leave day is taken; **after planned leave** shows what is left once every booked vacation is taken (the sheet's year-end BLNC).
+- **Team by month** shows DO / AL / BLNC per person for the month, like the Q tabs.
+- On sync, the planner checks the Q tabs' BLNC against the dates and lists any month that doesn't add up.
 

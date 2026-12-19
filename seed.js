@@ -41,7 +41,7 @@ export const SEED = {
    "id": "alim-ali-rasheed",
    "name": "Mohamed Alim Ali Rasheed",
    "empId": "PA0152",
-   "position": "Airport Team Leader",
+   "position": "Airport Assistant Manager",
    "order": 2,
    "ent": {},
    "nick": "Alim",
@@ -297,7 +297,7 @@ export const SEED = {
  ]
 };
 
-// 2027 plan imported from the team's Google Sheet (AIRPORT TEAM ANNUAL CALENDAR 2027).
+// 2027 plan from the team's Google Sheet "Vacation Calendar 2027" (CALENDAR + Q1–Q4 tabs).
 export const SHEET = {
  "leaves": [
   {
@@ -310,7 +310,7 @@ export const SHEET = {
     "2027-01-29",
     "2027-02-05"
    ],
-   "note": ""
+   "note": "Priority days"
   },
   {
    "id": "sheet-02",
@@ -419,6 +419,19 @@ export const SHEET = {
     "2027-07-23"
    ],
    "note": "Plus 5 days casual leave (CL x5)"
+  },
+  {
+   "id": "sheet-16",
+   "staff": "niushau-khaleel",
+   "type": "RR",
+   "start": "2027-08-03",
+   "end": "2027-08-21",
+   "off": [
+    "2027-08-06",
+    "2027-08-13",
+    "2027-08-20"
+   ],
+   "note": ""
   },
   {
    "id": "sheet-11",

@@ -113,62 +113,66 @@ export function parseSheet(rows, opts) {
   const who = staffMatcher(opts.staff || []);
   const codes = (opts.types || []).map(t => String(t.code).toLowerCase()).filter(c => c && c !== "al" && c !== "rr");
   let month = -1; const notes = {};
-  for (let i = start; i < rows.length; i++) {
-    const r = rows[i]; const mv = String(r[mc] || "").trim();
-    if (mv && monthIdx(mv) >= 0 && /^[a-z]+$/i.test(mv)) month = monthIdx(mv);
-    if (month < 0) continue;
-    const lines = String(r[rc] || "").split(/\r?\n/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
-    for (const line of lines) {
+  const handle = (line, month, onlyLeaves) => {
       const st = who(line);
       const isBd = /birth\s*day/i.test(line);
       const hasDay = /(^|[^a-z0-9])\d{1,2}(st|nd|rd|th)?\b/i.test(line);
       if (st && isBd) {
+        if (onlyLeaves) return;
         const d = /(^|[^a-z0-9])(\d{1,2})(st|nd|rd|th)?\b/i.exec(line);
         const mw = (line.match(/[A-Za-z]+/g) || []).map(monthIdx).find(x => x >= 0);
         const mm = mw != null && mw >= 0 ? mw : month;
         out.birthdays.push({ staff: st.id, mmdd: d ? pad(mm + 1) + "-" + pad(+d[2]) : null, line });
-        continue;
+        return;
       }
       if (st && hasDay) {
         let rangeTxt, note = "";
         const par = /\(([^)]*\d[^)]*)\)/.exec(line);
         if (par && /\d{1,2}\s*(st|nd|rd|th)?\s*([a-z]+)?\s*[-–]/i.test(par[1])) {
           rangeTxt = par[1];
-          note = line.slice(par.index + par[0].length).replace(/^[\s+&,]+/, "").replace(/[()]/g, "").trim();
+          note = line.slice(par.index + par[0].length).replace(/^[\s+&,\-–—:]+/, "").replace(/[()]/g, "").replace(/[\s\-–—]+$/, "").trim();
         } else {
           const k = line.search(/\d/); rangeTxt = line.slice(k);
         }
         let txt = normMonths(rangeTxt);
         if (!hasMonth(txt)) txt += " " + MP[month];
         const rg = parseRange(txt, Y);
-        if (!rg || rg.err) { out.warnings.push(`${MFULL[month][0].toUpperCase() + MFULL[month].slice(1)}: couldn't read the dates in “${line}”`); continue; }
+        if (!rg || rg.err) { out.warnings.push(`${cap(MFULL[month])}: couldn't read the dates in “${line}”`); return; }
         const toks = line.toLowerCase().match(/[a-z]+/g) || [];
         const tc = codes.find(c => toks.includes(c));
         const ann = (opts.types || []).find(t => /^(al|rr)$/i.test(t.code) || /annual/i.test(t.label || ""));
         const type = tc ? (opts.types.find(t => String(t.code).toLowerCase() === tc).code) : (ann ? ann.code : "RR");
         out.leaves.push({ staff: st.id, type, start: rg.start, end: rg.end, note });
-        continue;
+        return;
       }
+      if (onlyLeaves) return;
       if (!st && hasDay && (/\bAL\b/.test(line) || /\bleave\b/i.test(line) || /\(\s*\d{1,2}\s*(st|nd|rd|th)?[^)]*[-–][^)]*\)/i.test(line))) {
-        out.warnings.push(`${cap(MFULL[month])}: “${line}” — name not found in the team list (add them in Settings → Team first)`); continue;
+        out.warnings.push(`${cap(MFULL[month])}: “${line}” — name not found in the team list (add them in Settings → Team first)`); return;
       }
       if (/outing|week|meeting|training|party|audit|visit/i.test(line) || !hasDay) {
-        if (st && !hasDay) { out.warnings.push(`${cap(MFULL[month])}: “${line}” has no dates`); continue; }
+        if (st && !hasDay) { out.warnings.push(`${cap(MFULL[month])}: “${line}” has no dates`); return; }
         (notes[month + 1] = notes[month + 1] || []).push(line);
-        continue;
+        return;
       }
-      // public holiday: "08th - First day of Ramadan", "Eid Al Adha - 17th", "01st May - Labour day"
       const d = /(^|[^a-z0-9])(\d{1,2})(st|nd|rd|th)?\b/i.exec(line);
       const mw = (line.match(/[A-Za-z]+/g) || []).map(monthIdx).find(x => x >= 0);
       const mm = mw != null && mw >= 0 ? mw : month;
       const day = +d[2];
-      if (day < 1 || day > dim(Y, mm)) { out.warnings.push(`${cap(MFULL[month])}: “${line}” has an impossible date`); continue; }
+      if (day < 1 || day > dim(Y, mm)) { out.warnings.push(`${cap(MFULL[month])}: “${line}” has an impossible date`); return; }
       let name = line.replace(/(^|[^a-z0-9])\d{1,2}(st|nd|rd|th)?\b/ig, " ");
       if (mw != null && mw >= 0) name = name.replace(/[A-Za-z]+/g, w => monthIdx(w) === mw ? " " : w);
-      name = name.replace(/[-–—:]+/g, " ").replace(/\s+/g, " ").trim();
+      name = name.replace(/[()]/g, " ").replace(/[-–—:]+/g, " ").replace(/\s+/g, " ").trim();
       out.holidays.push({ date: iso(Y, mm, day), name: cap(name) });
-    }
+  };
+  for (let i = start; i < rows.length; i++) {
+    const r = rows[i]; const mv = String(r[mc] || "").trim();
+    if (mv && monthIdx(mv) >= 0 && /^[a-z]+$/i.test(mv)) month = monthIdx(mv);
+    if (month < 0) continue;
+    const lines = String(r[rc] || "").split(/\r?\n/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+    for (const line of lines) handle(line, month, false);
   }
+  // "PLANNED LEAVE & REQUESTS" lines from the Q1–Q4 tabs: vacations only
+  (opts.extraLines || []).forEach(x => handle(String(x.line).replace(/\s+/g, " ").trim(), x.month, true));
   // merge overlapping ranges for the same person (a vacation listed under two months)
   const by = {};
   out.leaves.forEach(l => (by[l.staff] = by[l.staff] || []).push(l));
@@ -198,3 +202,48 @@ export function holidayKeys(name) {
   return new Set((String(name || "").toLowerCase().match(/[a-z]+/g) || []).filter(w => !STOP.has(w) && w.length >= 3)
     .map(w => w.replace(/^muhammad|^mohammad|^mohamed/, "prophet")));
 }
+
+/**
+ * Reads the quarter tabs (Q1..Q4): per month, each employee's DO, AL and BLNC,
+ * the team list (ID, name, position) and the "PLANNED LEAVE & REQUESTS" lines.
+ * Robust to header cells that Google's CSV export drops: columns are found from
+ * the "BLNC" label (DO = BLNC-2, AL = BLNC-1, balance value = BLNC or BLNC+1).
+ */
+export function parseQuarterTabs(tabs) {
+  const res = { months: {}, staff: [], requests: [] };
+  const seenStaff = new Set();
+  for (const rows of tabs) {
+    let month = -1, bc = -1, rq = -1, inBlock = false;
+    for (const raw of rows) {
+      const r = raw.map(c => String(c == null ? "" : c).trim());
+      const a = r[0] || "";
+      const mi = /^[A-Za-z]+$/.test(a) && a.length >= 3 ? monthIdx(a) : -1;
+      if (mi >= 0) {
+        month = mi; inBlock = true;
+        bc = r.findIndex(c => /^blnc|^balance/i.test(c));
+        rq = r.findIndex(c => /planned\s+leave|requests/i.test(c));
+        res.months[month + 1] = res.months[month + 1] || [];
+        continue;
+      }
+      if (!inBlock || month < 0) continue;
+      if (/^id$/i.test(a)) continue;
+      if (rq >= 0 && r[rq] && !/employee|requested/i.test(r[rq])) {
+        String(r[rq]).split(/\r?\n/).map(x => x.trim()).filter(Boolean).forEach(line => res.requests.push({ month, line }));
+      }
+      if (!/^[A-Z]{1,4}\d{2,}$/i.test(a)) continue;          // staff rows start with an ID like PA0056
+      const name = r[1] || "", pos = r[2] || "";
+      const num = v => v === "" || v == null || isNaN(+v) ? null : +v;
+      let bal = null, dOff = null, al = null;
+      if (bc >= 0) { bal = num(r[bc + 1]); if (bal == null) bal = num(r[bc]); dOff = num(r[bc - 2]); al = num(r[bc - 1]); }
+      res.months[month + 1].push({ empId: a, name, position: pos, do: dOff || 0, al: al || 0, bal });
+      const key = a + "|" + name.toLowerCase();
+      if (month === 0 && !seenStaff.has(key) && name && !/^airport\b/i.test(name)) { seenStaff.add(key); res.staff.push({ empId: a, name, position: pos }); }
+    }
+  }
+  if (!res.staff.length) { // no January block: take the first block found
+    const first = Object.keys(res.months).sort((x, y) => x - y)[0];
+    (res.months[first] || []).forEach(x => { if (x.name && !/^airport\b/i.test(x.name)) res.staff.push({ empId: x.empId, name: x.name, position: x.position }); });
+  }
+  return res;
+}
+export { lev as levenshtein };
