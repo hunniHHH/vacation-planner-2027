@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vacation Planner 2027 · PAM Airport</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌴</text></svg>">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#56675B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -482,6 +484,23 @@ body.plan .top{max-width:1132px}
 .tl td.st.zero{color:#B4232F}.tl td.st.neg{color:#fff;background:#E5484D}
 .pleft small+small{opacity:.8;font-size:9.5px}
 .sd.holin{box-shadow:inset 0 0 0 2.5px #38761D}
+/* ---------- Patina brand + corner dock ---------- */
+.logo{background:#fff!important;box-shadow:0 6px 16px rgba(86,103,91,.18)!important;padding:6px}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.brand p{color:#56675B!important;font-weight:600;letter-spacing:.02em}
+#dock{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;gap:6px;padding:6px;border-radius:18px;
+  background:rgba(255,255,255,.62);-webkit-backdrop-filter:saturate(170%) blur(18px);backdrop-filter:saturate(170%) blur(18px);border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(60,55,110,.18)}
+#dock:not(:has(.dk:not(.hidden))){display:none}
+.dk{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:13px;font-weight:700;font-size:12.5px;color:#262B45;background:rgba(255,255,255,.7);transition:.15s}
+.dk:hover{background:#fff;transform:translateY(-1px)}
+.dk svg{width:16px;height:16px}
+#bLogin{background:linear-gradient(135deg,#56675B,#7C8F80);color:#fff}
+#bXls{color:#1E6B3A}
+.foot{display:flex;justify-content:center;padding:10px 0 90px}
+.foot img{width:200px;max-width:50%;opacity:.85}
+.toast{bottom:86px}
+@media (max-width:760px){#dock{right:10px;bottom:10px;padding:5px;gap:5px}.dk{padding:8px 11px;font-size:12px}.foot img{width:150px}}
+.brand h1{background:linear-gradient(90deg,#3E4C42,#56675B 60%,#7C8F80)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 </style>
 </head>
 <body>
@@ -489,16 +508,13 @@ body.plan .top{max-width:1132px}
   <svg class="waves" viewBox="0 0 1200 46" preserveAspectRatio="none"><path d="M0 26 Q150 4 300 26 T600 26 T900 26 T1200 26 V46 H0Z" fill="#fff"/></svg>
   <div class="topin">
     <div class="brand">
-      <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="4"/><path d="M12 1.5v1.5M4.5 9H3M21 9h-1.5M6.7 3.7l1 1M17.3 3.7l-1 1"/><path d="M2 17c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0M2 21.5c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/></svg></div>
-      <div><h1 id="title">Vacation Planner 2027</h1><p>PAM Airport · Team leave calendar</p></div>
+      <div class="logo"><img src="logo-mark.png" alt="Patina Maldives"></div>
+      <div><h1 id="title">Vacation Planner 2027</h1><p>Patina Maldives · Airport Team</p></div>
     </div>
     <span class="role" id="role"><i></i><span>Connecting…</span></span>
-    <button class="tbtn hidden" id="bXls" title="Download Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="t">Excel</span></button>
-    <button class="tbtn hidden" id="bLogin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Manager sign-in</span></button>
     <div id="edbar" class="hidden" style="display:flex;gap:8px">
       <button class="tbtn" id="bBlack" title="Blackout dates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span class="t">Blackouts</span></button>
       <button class="tbtn" id="bSet" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="t">Settings</span></button>
-      <button class="tbtn" id="bMe" title="Your account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="t" id="bMeT">Me</span></button>
       <button class="tbtn primary" id="bAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add vacation</button>
     </div>
   </div>
@@ -513,6 +529,12 @@ body.plan .top{max-width:1132px}
     <div class="card banner" id="loading"><div class="spin"></div><span>Loading the planner…</span></div>
   </main>
 </div>
+<div id="dock" aria-label="Quick actions">
+  <button class="dk hidden" id="bXls" title="Download as Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Excel</span></button>
+  <button class="dk hidden" id="bLogin" title="Manager sign-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Manager</span></button>
+  <button class="dk hidden" id="bMe" title="Your account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="bMeT">Me</span></button>
+</div>
+<footer class="foot"><img src="logo-full.png" alt="Patina Maldives · Fari Islands"></footer>
 <div id="modalRoot"></div>
 
 <script type="module">
@@ -663,6 +685,7 @@ function renderRole(){
   $("#bLogin").classList.toggle("hidden",S.isEditor||!S.db);
   $("#bXls").classList.toggle("hidden",!S.dl||!S.db);
   const mt=$("#bMeT"); if(mt) mt.textContent=S.mgr?S.mgr.short:"Me";
+  $("#bMe").classList.toggle("hidden",!S.isEditor);
 }
 function renderPeople(){
   const el=$("#plist"); const rr=annualType();
