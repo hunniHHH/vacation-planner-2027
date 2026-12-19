@@ -32,3 +32,20 @@ A shared calendar for the team's 2027 vacations. Everyone can view it. Only **Ar
 - Anyone with the link can **view** the planner. Only the two manager accounts can **change** it. Firebase enforces this, not the page.
 - Managers can change their password in the app (tap their name → Change password). They can also use "Forgot password?" on the sign-in screen.
 - The Islamic holiday dates are expected dates. Tick "confirmed" in **Settings → Public holidays** once they are announced.
+
+## Google Sheet sync
+
+Areef or Alim can keep the planner in step with the team's Google Sheet ("AIRPORT TEAM ANNUAL CALENDAR").
+
+1. In Google Sheets: **Share → General access → Anyone with the link → Viewer**.
+2. On the planner's **Year plan** page, tap **Sync from Google Sheet** (or **↻ Sync** later) and paste the sheet link.
+3. Check the list of changes, then tap **Apply changes**.
+
+The planner reads the **Remarks** column, written like this:
+- Vacations: `Naaim AL (13th February - 06th March)`, `Naaim AL 01st - 12th` (the month comes from the row)
+- Birthdays: `Afrah Birthday 25th`
+- Public holidays: `08th - First day of Ramadan`, `Eid Al Adha - 17th`
+- Anything else without a date (e.g. `Q1 Outing last week`) becomes that month's note.
+
+Syncing again never duplicates anything. Vacations removed from the sheet are removed from the planner, but only ones that came from the sheet. Vacations added in the planner by hand are never touched.
+

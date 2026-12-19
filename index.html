@@ -326,6 +326,33 @@ body.plan .wrap{grid-template-columns:1fr;max-width:1180px}
   .tbtn span.t{display:none}
 }
 
+/* ---------- sheet sync + birthday countdown ---------- */
+.ytools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ysync{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.8);font-size:12.5px;color:#545B78;flex:1;min-width:240px}
+.ysync b{color:#262B45}
+.bdc{display:flex;gap:14px;align-items:center;padding:14px 16px;background:linear-gradient(120deg,rgba(255,216,234,.75),rgba(233,222,255,.7) 55%,rgba(201,212,255,.7));border:1px solid rgba(255,255,255,.85);border-radius:20px;box-shadow:0 8px 28px rgba(200,110,170,.14);flex-wrap:wrap;position:relative;overflow:hidden}
+.bdc::after{content:"";position:absolute;right:-30px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.7),transparent 70%)}
+.bdc .cake{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.7);box-shadow:0 6px 16px rgba(200,110,170,.2);animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-4deg)}}
+.bdc .who{flex:1;min-width:150px;z-index:1}
+.bdc .who small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9A4E7C}
+.bdc .who b{font-size:18px;color:#3B2550;display:block;margin-top:2px}
+.bdc .who span{font-size:12.5px;color:#6E5A80}
+.cd{display:flex;gap:8px;z-index:1}
+.cd div{min-width:58px;padding:8px 6px;border-radius:14px;background:rgba(255,255,255,.72);text-align:center;box-shadow:inset 0 1px 0 #fff}
+.cd b{display:block;font-size:22px;font-weight:800;color:#5B2F7A;font-variant-numeric:tabular-nums;line-height:1.1}
+.cd small{font-size:10px;font-weight:700;color:#9A7DB2;text-transform:uppercase;letter-spacing:.06em}
+.bdnext{width:100%;display:flex;gap:8px;flex-wrap:wrap;z-index:1}
+.bdnext span{font-size:11.5px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.6);color:#5E4A73}
+.bdc.today .cake{animation:bob 1s ease-in-out infinite}
+@media (max-width:760px){.bdc{padding:12px}.bdc .cake{width:46px;height:46px;font-size:24px}.bdc .who b{font-size:16px}.cd div{min-width:50px;padding:6px 4px}.cd b{font-size:18px}}
+.sp-sec{display:flex;flex-direction:column;gap:6px}
+.sp-sec h4{margin:0;font-size:13px;display:flex;gap:8px;align-items:center}
+.sp-sec h4 em{font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#EEF0FF;color:#5A57C9}
+.sp-row{font-size:12.5px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.6);border:1px solid rgba(140,150,190,.18);display:flex;gap:8px;align-items:center}
+.sp-row .tg{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;text-transform:uppercase;letter-spacing:.04em}
+.tg.new{background:#DDF7E7;color:#18794A}.tg.upd{background:#E6EBFF;color:#4652C9}.tg.del{background:#FFE4E6;color:#B4232F}.tg.same{background:#F1F2F6;color:#8A90A8}
+
 /* =================== GLASS THEME =================== */
 :root{--ink:#262B45;--ink2:#545B78;--ink3:#8A90A8;--line:rgba(140,150,190,.22);--line2:rgba(140,150,190,.16);
   --glass:rgba(255,255,255,.52);--glass2:rgba(255,255,255,.68);--gb:rgba(255,255,255,.75);--blur:saturate(170%) blur(20px);
@@ -442,6 +469,7 @@ body.plan .top{max-width:1132px}
 <script type="module">
 import { FIREBASE_CONFIG, MANAGER_EMAILS } from "./firebase-config.js";
 import { SEED, SHEET } from "./seed.js";
+import { parseSheet, parseCsv, sheetIdFromUrl, holidayKeys } from "./sheet-sync.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, doc as fdoc, getDoc, setDoc, deleteDoc, onSnapshot as fsnap, query, orderBy as fOrder, limit as fLimit, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut as fSignOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -600,17 +628,19 @@ function planMatches(){
   return null; // everyone
 }
 function planView(){
-  const imp=S.isEditor&&!(S.config&&S.config.sheetImported)?`<div class="card yimp"><span style="font-size:26px">📥</span><div><b>Import your 2027 plan from the Google Sheet</b><br>Adds ${SHEET.leaves.length} vacations, ${Object.values(SHEET.people).filter(p=>p.birthday).length} birthdays, the team outings and the corrected holiday dates. Do this once.</div><button class="btn pri" id="bImp">Import 2027 plan</button></div>`:"";
-  return imp+`<div class="card yp-search"><div class="ysrch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A93A3" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-    <input id="yq" type="text" enterkeyhint="search" placeholder="Search a name — e.g. Naaim, Afrah, Hamdhoon" value="${esc(S.q)}" autocomplete="off"><button id="yqx" class="${S.q?"":"hidden"}" title="Clear">×</button></div><div class="ychips" id="ychips"></div></div>
+  const cfg=S.config||{};
+  const imp=S.isEditor&&!cfg.sheetImported?`<div class="card yimp"><span style="font-size:26px">📄</span><div><b>Bring in your 2027 plan from the Google Sheet</b><br>Paste the sheet link once — vacations, birthdays, holidays and outings are added automatically. Tap “Sync” again any time the sheet changes.</div><button class="btn pri" id="bSync1">Sync from Google Sheet</button></div>`:"";
+  const sync=S.isEditor&&cfg.sheetImported?`<div class="ysync"><span style="font-size:18px">📄</span><span style="flex:1"><b>Google Sheet</b> · ${cfg.sheetSyncedAt?"synced "+esc(new Date(cfg.sheetSyncedAt).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})):"imported"}</span><button class="btn sm pri" id="bSync2">↻ Sync</button></div>`:"";
+  return imp+`<div id="bdBox"></div><div class="card yp-search"><div class="ysrch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A93A3" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="yq" type="text" enterkeyhint="search" placeholder="Search a name — e.g. Naaim, Afrah, Hamdhoon" value="${esc(S.q)}" autocomplete="off"><button id="yqx" class="${S.q?"":"hidden"}" title="Clear">×</button></div><div class="ychips" id="ychips"></div>${sync?`<div class="ytools">${sync}</div>`:""}</div>
   <div class="card yp" id="ypBody"></div>`;
 }
 function bindPlan(){
   const inp=$("#yq"), x=$("#yqx");
   if(inp){inp.oninput=()=>{S.q=inp.value;x.classList.toggle("hidden",!S.q);if(S.q&&S.sel!=="all"){S.sel="all";renderPeople()}drawPlan()};}
   if(x)x.onclick=()=>{S.q="";inp.value="";x.classList.add("hidden");drawPlan();inp.focus()};
-  const b=$("#bImp"); if(b)b.onclick=importSheet;
-  drawPlan();
+  ["#bSync1","#bSync2"].forEach(k=>{const b=$(k);if(b)b.onclick=openSync});
+  drawBirthday(); drawPlan();
 }
 function drawPlan(){
   const body=$("#ypBody"), chips=$("#ychips"); if(!body)return;
@@ -674,6 +704,122 @@ function openNote(m){
   sc.querySelector("#ntGo").onclick=async()=>{const v=sc.querySelector("#nt").value.trim().slice(0,200);if(v===cur){closeModal();return}
     await save(()=>S.db.collection("config").doc("app").update({notes:{[String(m)]:v}}),"settings",v?`set the ${MONTHS[m-1]} note: “${v}”`:`cleared the ${MONTHS[m-1]} note`)};
 }
+/* ---------- next birthday countdown ---------- */
+let bdTimer=null;
+function upcomingBirthdays(){
+  const now=new Date(), t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  return S.staff.filter(st=>/^\d{2}-\d{2}$/.test(st.birthday||"")).map(st=>{const [m,d]=st.birthday.split("-").map(Number);
+    let when=new Date(t0.getFullYear(),m-1,d); if(when<t0)when=new Date(t0.getFullYear()+1,m-1,d); return {st,when,days:Math.round((when-t0)/864e5)}}).sort((a,b)=>a.when-b.when);
+}
+function drawBirthday(){
+  const box=$("#bdBox"); if(!box)return; clearInterval(bdTimer);
+  const list=upcomingBirthdays(); if(!list.length){box.innerHTML="";return}
+  const nx=list[0], today=nx.days===0;
+  const others=list.slice(1,4).map(x=>`${esc(nick(x.st))} · ${x.when.getDate()} ${MSHORT[x.when.getMonth()]}`).join("</span><span>");
+  box.innerHTML=`<div class="bdc ${today?"today":""}"><div class="cake">${today?"🎉":"🎂"}</div><div class="who"><small>${today?"Birthday today!":"Next birthday"}</small><b>${esc(nx.st.name)}</b><span>${today?"Wish them a happy birthday 🎈":`${WD[nx.when.getDay()]}, ${ord(nx.when.getDate())} ${MONTHS[nx.when.getMonth()]}`}</span></div>
+    ${today?"":`<div class="cd"><div><b id="cdD">–</b><small>days</small></div><div><b id="cdH">–</b><small>hrs</small></div><div><b id="cdM">–</b><small>min</small></div></div>`}
+    ${others?`<div class="bdnext"><span>Then: </span><span>${others}</span></div>`:""}</div>`;
+  if(today)return;
+  const tick=()=>{const ms=nx.when-new Date(); if(ms<=0){drawBirthday();return}
+    const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
+    const D=$("#cdD"); if(!D){clearInterval(bdTimer);return} D.textContent=d; $("#cdH").textContent=h; $("#cdM").textContent=m;};
+  tick(); bdTimer=setInterval(tick,30000);
+}
+
+/* ---------- Google Sheet sync ---------- */
+const DEFAULT_SHEET="https://docs.google.com/spreadsheets/d/1crscaP84TSqhWxnlbBjHm__GpC86gNZmvKe5aDYPcZs/edit";
+async function fetchSheetRows(url){
+  const ref=sheetIdFromUrl(url); if(!ref) throw new Error("That doesn't look like a Google Sheets link.");
+  const tries=[`https://docs.google.com/spreadsheets/d/${ref.id}/gviz/tq?tqx=out:csv&headers=0${ref.gid?"&gid="+ref.gid:""}`,
+               `https://docs.google.com/spreadsheets/d/${ref.id}/export?format=csv${ref.gid?"&gid="+ref.gid:""}`];
+  let last="";
+  for(const u of tries){
+    try{const r=await fetch(u,{cache:"no-store"}); const t=await r.text();
+      if(r.ok&&!/^\s*<(!doctype|html)/i.test(t)&&t.includes(",")) return parseCsv(t);
+      last="private";}catch(e){last=last||"network"}
+  }
+  throw new Error(last==="private"||last==="network"?"The sheet couldn't be read. In Google Sheets tap Share → General access → “Anyone with the link” → Viewer, then try again.":"The sheet couldn't be read.");
+}
+const fridaysIn=(a,b)=>eachDay(a,b).filter(d=>dow(d)===5);
+const isSheetLeave=id=>/^(sheet|gs)-/.test(id);
+function planSync(P){
+  const ops=[], sum={add:[],upd:[],del:[],same:0,bd:[],hol:[],notes:[]}, kept=new Set(), now=Date.now();
+  const src=S.leaves.filter(l=>isSheetLeave(l.id));
+  P.leaves.forEach(p=>{
+    if(!staffOf(p.staff))return;
+    const same=S.leaves.find(l=>l.staff===p.staff&&l.start===p.start&&l.end===p.end);
+    if(same){kept.add(same.id);
+      if(isSheetLeave(same.id)&&((same.note||"")!==p.note||same.type!==p.type)){ops.push(["u","leaves",same.id,{note:p.note,type:p.type,updatedBy:S.me,updatedAt:now}]);sum.upd.push({p,was:same})}
+      else sum.same++; return;}
+    const moved=src.find(l=>!kept.has(l.id)&&l.staff===p.staff&&(l.start===p.start||l.end===p.end));
+    if(moved){kept.add(moved.id);ops.push(["s","leaves",moved.id,{staff:p.staff,type:p.type,start:p.start,end:p.end,off:fridaysIn(p.start,p.end),note:p.note,createdBy:moved.createdBy||S.me,createdAt:moved.createdAt||now,updatedBy:S.me,updatedAt:now}]);sum.upd.push({p,was:moved});return}
+    const id="gs-"+p.staff+"-"+p.start; kept.add(id);
+    ops.push(["s","leaves",id,{staff:p.staff,type:p.type,start:p.start,end:p.end,off:fridaysIn(p.start,p.end),note:p.note,createdBy:S.me,createdAt:now,updatedBy:S.me,updatedAt:now}]); sum.add.push({p});
+  });
+  if(P.leaves.length) src.filter(l=>!kept.has(l.id)).forEach(l=>{ops.push(["d","leaves",l.id]);sum.del.push({p:l})});
+  P.birthdays.forEach(b=>{const st=staffOf(b.staff); if(st&&b.mmdd&&st.birthday!==b.mmdd){ops.push(["u","staff",st.id,{birthday:b.mmdd}]);sum.bd.push({st,mmdd:b.mmdd,was:st.birthday})}});
+  const mv=S.holidays.filter(h=>h.kind!=="intl");
+  P.holidays.forEach(h=>{
+    if(mv.some(x=>x.date===h.date))return;
+    const k=holidayKeys(h.name), mo=h.date.slice(0,7);
+    const old=mv.find(x=>String(x.date).slice(0,7)===mo&&[...holidayKeys(x.name)].some(w=>k.has(w)));
+    if(old){ops.push(["d","holidays",old.id]);ops.push(["s","holidays",h.date,{date:h.date,name:old.name,tentative:false,kind:"mv"}]);sum.hol.push({h,was:old})}
+    else {ops.push(["s","holidays",h.date,{date:h.date,name:h.name,tentative:false,kind:"mv"}]);sum.hol.push({h})}
+  });
+  const notes={...((S.config&&S.config.notes)||{})}; let nch=false;
+  Object.entries(P.notes).forEach(([m,v])=>{if(notes[m]!==v){notes[m]=v;nch=true;sum.notes.push({m,v})}});
+  const base=S.config&&Array.isArray(S.config.types)?S.config:SEED.config;
+  const T=base.types.map(t=>t.code==="RR"&&/^R&R/i.test(t.label)?{...t,label:"Annual Leave",color:"#F4A261"}:t);
+  ops.push(["m","config","app",{year:base.year||P.year||YEAR,types:T,notes,sheetImported:true,sheetSyncedAt:now}]);
+  return {ops,sum,changes:sum.add.length+sum.upd.length+sum.del.length+sum.bd.length+sum.hol.length+sum.notes.length};
+}
+function openSync(){
+  if(!S.isEditor)return;
+  const url=(S.config&&S.config.sheetUrl)||DEFAULT_SHEET;
+  const sc=modal(`<div class="mhd"><h3>📄 Sync from Google Sheet</h3><button class="xbtn" data-close>×</button></div>
+  <div class="mbd" id="syB"><div class="hint">Paste the link of the team’s annual calendar sheet. The planner reads the <b>Remarks</b> column — vacations like “Naaim AL (13th February - 06th March)”, birthdays, public holidays and outings — and shows you what will change before anything is saved.</div>
+  <div><span class="lbl">Google Sheet link</span><input class="in" id="syU" value="${esc(url)}" placeholder="https://docs.google.com/spreadsheets/d/…"></div>
+  <div class="hint">The sheet must be shared as <b>Anyone with the link → Viewer</b>.</div><div class="parsed" id="syE"></div></div>
+  <div class="mft">${!(S.config&&S.config.sheetImported)?`<button class="btn sm" id="syOld" title="Use the copy of the sheet saved with the planner">Use saved copy</button>`:""}<span style="flex:1"></span><button class="btn" data-close>Cancel</button><button class="btn pri" id="syGo">Read sheet</button></div>`,"wide");
+  const old=sc.querySelector("#syOld"); if(old)old.onclick=()=>{closeModal();importSheet()};
+  sc.querySelector("#syGo").onclick=async()=>{
+    const go=sc.querySelector("#syGo"), er=sc.querySelector("#syE"), u=sc.querySelector("#syU").value.trim();
+    go.disabled=true; go.textContent="Reading…"; er.className="parsed"; er.textContent="";
+    try{const rows=await fetchSheetRows(u);
+      const P=parseSheet(rows,{year:YEAR,staff:S.staff,types:types()});
+      if(!P.leaves.length&&!P.birthdays.length&&!P.holidays.length) throw new Error(P.warnings[0]||"Nothing recognisable was found in that sheet.");
+      showSyncPreview(u,P);
+    }catch(e){er.className="parsed err";er.textContent=e.message||String(e);go.disabled=false;go.textContent="Read sheet"}
+  };
+}
+function showSyncPreview(url,P){
+  const plan=planSync(P), s=plan.sum, sn=id=>nick(staffOf(id));
+  const row=(tag,cls,txt)=>`<div class="sp-row"><span class="tg ${cls}">${tag}</span><span>${txt}</span></div>`;
+  const sec=(title,n,body)=>n?`<div class="sp-sec"><h4>${title}<em>${n}</em></h4>${body}</div>`:"";
+  const L=x=>`<b>${esc(sn(x.staff))}</b> ${esc(fmtRange(x.start,x.end))}${x.note?` <span class="hint">· ${esc(x.note)}</span>`:""}`;
+  const body=`<div class="alert blue"><span class="ai">📄</span><div>Found <b>${P.leaves.length}</b> vacations, <b>${P.birthdays.filter(b=>b.mmdd).length}</b> birthdays, <b>${P.holidays.length}</b> public holidays and <b>${Object.keys(P.notes).length}</b> month notes in the sheet (${P.year}).</div></div>
+    ${plan.changes?"":`<div class="alert amber"><span class="ai">✓</span><div><b>Everything is already up to date.</b></div></div>`}
+    ${sec("New vacations",s.add.length,s.add.map(x=>row("new","new",L(x.p))).join(""))}
+    ${sec("Changed vacations",s.upd.length,s.upd.map(x=>row("update","upd",L(x.p)+` <span class="hint">(was ${esc(fmtRange(x.was.start,x.was.end))})</span>`)).join(""))}
+    ${sec("Removed (no longer in the sheet)",s.del.length,s.del.map(x=>row("remove","del",L(x.p))).join(""))}
+    ${sec("Birthdays",s.bd.length,s.bd.map(x=>row(x.was?"update":"new",x.was?"upd":"new",`🎂 <b>${esc(nick(x.st))}</b> ${esc(fmtBd(x.mmdd))}`)).join(""))}
+    ${sec("Public holidays",s.hol.length,s.hol.map(x=>row(x.was?"date":"new",x.was?"upd":"new",`${esc(x.was?x.was.name:x.h.name)} → ${esc(fmtY(x.h.date))}${x.was?` <span class="hint">(was ${esc(fmt(x.was.date))})</span>`:""}`)).join(""))}
+    ${sec("Month notes",s.notes.length,s.notes.map(x=>row("note","upd",`${MONTHS[x.m-1]}: ${esc(x.v)}`)).join(""))}
+    ${s.same?`<div class="hint">${s.same} vacation${s.same===1?"":"s"} already match the sheet.</div>`:""}
+    ${P.warnings.length?`<div class="alert red"><span class="ai">⚠️</span><div><b>Lines that couldn’t be read</b><br>${P.warnings.map(esc).join("<br>")}</div></div>`:""}`;
+  const sc=modal(`<div class="mhd"><h3>📄 Review changes</h3><button class="xbtn" data-close>×</button></div><div class="mbd">${body}</div>
+    <div class="mft"><button class="btn" id="spBack">Back</button><span style="flex:1"></span><button class="btn pri" id="spGo">${plan.changes?"Apply changes":"Mark as synced"}</button></div>`,"wide");
+  sc.querySelector("#spBack").onclick=openSync;
+  sc.querySelector("#spGo").onclick=async()=>{
+    const go=sc.querySelector("#spGo"); go.disabled=true; go.textContent="Saving…";
+    try{const b=writeBatch(fs);
+      plan.ops.forEach(([k,c,id,d])=>{const r=fdoc(fs,c,id); if(k==="d")b.delete(r); else if(k==="s")b.set(r,d); else b.set(r,k==="m"?{...d,sheetUrl:url}:d,{merge:true})});
+      await b.commit(); closeModal(); toast(plan.changes?`Synced ✓ ${s.add.length} new, ${s.upd.length} changed, ${s.del.length} removed`:"Already up to date ✓");
+      try{await FDB.collection("log").doc(uid()).set({at:Date.now(),by:S.me,mgr:S.mgr?S.mgr.short:"",kind:"add",text:`synced from the Google Sheet: ${s.add.length} new vacations, ${s.upd.length} changed, ${s.del.length} removed, ${s.bd.length} birthdays, ${s.hol.length} holiday dates, ${s.notes.length} notes`})}catch(_){}
+    }catch(e){toast("Sync failed: "+(e.code||e.message||"try again"),true);go.disabled=false;go.textContent="Apply changes"}
+  };
+}
+
 async function importSheet(){
   if(!S.isEditor)return; const btn=$("#bImp"); if(btn){btn.disabled=true;btn.textContent="Importing…"}
   try{const b=writeBatch(fs), now=Date.now();
