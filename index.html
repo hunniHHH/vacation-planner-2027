@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F3F6FA; --card:#fff; --ink:#0F1E2E; --ink2:#4B5B6E; --ink3:#8696A8; --line:#E4EAF1; --line2:#EEF2F7;
-  --lagoon:#0B8FA3; --lagoon2:#14B8C8; --deep:#0B4F6C; --sand:#FFF7E8; --gold:#E8A317; --red:#E5484D; --redbg:#FFF1F1; --green:#12A26B;
+  --bg:#F5F4F0; --card:#fff; --ink:#0F1E2E; --ink2:#4B5B6E; --ink3:#8696A8; --line:#E4EAF1; --line2:#EEF2F7;
+  --lagoon:#4F72A8; --lagoon2:#7397CF; --deep:#2F3E5C; --sand:#FFF7E8; --gold:#E8A317; --red:#E5484D; --redbg:#FFF1F1; --green:#12A26B;
   --r:16px; --shadow:0 1px 2px rgba(15,30,46,.04),0 6px 24px rgba(15,30,46,.06);
 }
 *{box-sizing:border-box}
@@ -20,7 +20,7 @@ input,select,textarea{font:inherit;color:inherit}
 .hidden{display:none!important}
 
 /* ---------- top bar ---------- */
-.top{background:linear-gradient(120deg,#073B52 0%,#0B6E86 45%,#12A5B8 100%);color:#fff;padding:18px 24px 64px;position:relative;overflow:hidden}
+.top{background:linear-gradient(120deg,#25314D 0%,#3A5281 55%,#6F93C9 100%);color:#fff;padding:18px 24px 64px;position:relative;overflow:hidden}
 .top::after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;background:radial-gradient(60% 100% at 50% 0,rgba(255,255,255,.18),transparent 70%)}
 .top svg.waves{position:absolute;left:0;right:0;bottom:0;width:100%;height:46px;opacity:.16}
 .topin{max-width:1360px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:relative;z-index:1}
@@ -162,6 +162,68 @@ button.lvc:hover{border-color:#BFE7EE;background:#F6FCFD}
 .hi .txt{font-size:13px;line-height:1.45}
 .hi .when{font-size:11.5px;color:var(--ink3);margin-top:2px}
 
+/* ---------- year plan (annual calendar) ---------- */
+:root{--yp-month:#34466B;--yp-lv:#F7B57E;--yp-lvink:#6E3A12;--yp-hol:#A7D7B5;--yp-holink:#1F5B37;--yp-bd:#F6AECF;--yp-bdink:#7B2153;--yp-line:#E8E5DE}
+.yp-search{padding:16px;display:flex;flex-direction:column;gap:12px}
+.ysrch{display:flex;align-items:center;gap:10px;background:#F7F6F2;border:1.5px solid var(--yp-line);border-radius:14px;padding:4px 6px 4px 14px;transition:.15s}
+.ysrch:focus-within{border-color:#9DB4DA;background:#fff;box-shadow:0 0 0 4px rgba(115,151,207,.15)}
+.ysrch input{flex:1;border:0;background:none;outline:none;font-size:15px;padding:10px 0;min-width:0}
+.ysrch button{width:32px;height:32px;border-radius:9px;color:var(--ink3);font-size:18px}
+.ychips{display:flex;gap:8px;flex-wrap:wrap}
+.ychip{display:flex;align-items:center;gap:9px;padding:7px 12px 7px 7px;border-radius:12px;background:#fff;border:1px solid var(--yp-line);text-align:left}
+.ychip:hover{border-color:#C9D6EC}
+.ychip .av{width:30px;height:30px;border-radius:9px;font-size:11px}
+.ychip b{font-size:13px;display:block}.ychip small{font-size:11.5px;color:var(--ink3)}
+.yp{overflow:hidden}
+.yp-title{background:linear-gradient(120deg,#2E3C5E,#45608F);color:#fff;text-align:center;font-weight:800;letter-spacing:.06em;font-size:15px;padding:13px 10px}
+.yhead,.ym{display:grid;grid-template-columns:112px 300px 1fr}
+.yhead{background:#3A4D74;color:#E8EEF8;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.yhead>div{padding:8px 10px}
+.yhead .wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;padding:8px 6px}
+.ym{border-top:1px solid var(--yp-line)}
+.ym:nth-of-type(even) .yrem{background:#FAF9F6}
+.ymn{background:linear-gradient(160deg,var(--yp-month),#435A86);color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.07em;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px}
+.ymn small{display:block;font-weight:600;opacity:.7;font-size:10.5px;letter-spacing:.04em;margin-top:3px}
+.ydays{padding:6px;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;align-content:start;background:#fff;border-right:1px solid var(--yp-line)}
+.ydays .wkh{display:none}
+.yd{height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#3B4659;position:relative;cursor:pointer;transition:transform .1s}
+.yd:hover{transform:scale(1.1);z-index:2;box-shadow:0 3px 10px rgba(40,50,80,.15)}
+.yd.e{visibility:hidden}
+.yd.fri{color:#4F72A8}
+.yd.lv{background:var(--yp-lv);color:var(--yp-lvink)}
+.yd.hol{background:var(--yp-hol);color:var(--yp-holink)}
+.yd.bd{background:var(--yp-bd);color:var(--yp-bdink)}
+.yd.lvoff{background:repeating-linear-gradient(135deg,#F9D3B2 0 3px,#FDEBDC 3px 6px);color:var(--yp-lvink)}
+.yd.also::after{content:"";position:absolute;left:5px;right:5px;bottom:2px;height:3px;border-radius:2px;background:#E8863B}
+.yd.bo{box-shadow:inset 0 0 0 2px #E77B7E}
+.yd.today{outline:2px solid #2F3E5C;outline-offset:1px}
+.yd .n{position:absolute;top:-4px;right:-3px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#2F3E5C;color:#fff;font-size:8.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.yd .i{position:absolute;top:2px;left:3px;width:5px;height:5px;border-radius:50%;background:#8B6CD9}
+.yd.dim{opacity:.35}
+.yrem{padding:9px 14px;font-size:12.5px;line-height:1.5;color:#3B4659;display:flex;flex-direction:column;gap:3px}
+.yr{display:flex;gap:8px;align-items:flex-start}
+.yr i{width:9px;height:9px;border-radius:3px;margin-top:5px;flex:none}
+.yr .w{font-weight:700}
+.yr.note{color:#5B6475;font-style:italic}
+.yr.hit{background:#FFF6D6;border-radius:6px;margin:0 -6px;padding:0 6px}
+.yempty{color:#A3ABB8;font-size:12px}
+.yedit{align-self:flex-start;font-size:11.5px;color:var(--lagoon);font-weight:700;margin-top:2px;padding:2px 0}
+.ylegend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 16px;font-size:12px;color:var(--ink2);border-top:1px solid var(--yp-line);background:#FBFAF7}
+.ylegend span{display:inline-flex;gap:7px;align-items:center}
+.ylegend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.yimp{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:16px 18px;background:linear-gradient(120deg,#FFF6EC,#F3F7FF);border:1px solid #F2DCC4}
+.yimp b{font-size:14px}.yimp div{flex:1;min-width:200px;font-size:12.5px;color:var(--ink2);line-height:1.5}
+@media (max-width:760px){
+  .yhead{display:none}
+  .ym{grid-template-columns:1fr;border-top:8px solid #F5F4F0}
+  .ymn{flex-direction:row;justify-content:flex-start;padding:10px 14px;font-size:13px}
+  .ymn small{display:inline;margin:0 0 0 8px}
+  .ydays{border-right:0;padding:8px 10px 6px;gap:4px}
+  .ydays .wkh{display:flex;justify-content:center;font-size:10.5px;font-weight:700;color:#8A93A3;height:18px}
+  .yd{height:34px;font-size:13px}
+  .yrem{border-top:1px dashed var(--yp-line);padding:10px 14px 12px}
+}
+
 /* ---------- modal ---------- */
 .scrim{position:fixed;inset:0;background:rgba(9,25,40,.45);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;animation:fade .15s}
 @keyframes fade{from{opacity:0}}
@@ -287,7 +349,7 @@ button.lvc:hover{border-color:#BFE7EE;background:#F6FCFD}
 
 <script type="module">
 import { FIREBASE_CONFIG, MANAGER_EMAILS } from "./firebase-config.js";
-import { SEED } from "./seed.js";
+import { SEED, SHEET } from "./seed.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, doc as fdoc, getDoc, setDoc, deleteDoc, onSnapshot as fsnap, query, orderBy as fOrder, limit as fLimit, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut as fSignOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -323,6 +385,8 @@ const avColor=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const todayIso=fromD(new Date());
 function toast(msg,err){const t=document.createElement("div");t.className="toast"+(err?" err":"");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+const codeOf=t=>t&&t.code==="RR"&&/annual/i.test(t.label||"")?"AL":(t?t.code:"");
+const nick=st=>st?(st.nick||shortName(st.name)):"?";
 function shortName(n){const p=String(n||"").split(/\s+/);return p.length>2?p[0]+" "+p[p.length-1]:n}
 
 /* ---- flexible date range parser ---- */
@@ -359,18 +423,19 @@ function parseRange(raw,Y){
 }
 
 /* ================= state ================= */
-const S={config:null,staff:[],leaves:[],holidays:[],blackouts:[],log:[],sel:"all",view:"cal",month:0,
+const S={config:null,staff:[],leaves:[],holidays:[],blackouts:[],log:[],sel:"all",view:"plan",month:0,q:"",
   isEditor:false,isOwner:false,canEdit:false,mgr:null,me:null,user:null,db:null,ready:{},names:{},showIntl:true,dl:null};
 const MANAGERS=[{id:"areef",name:"Areef Mohamed",short:"Areef",email:MANAGER_EMAILS.areef},{id:"alim",name:"Mohamed Alim Ali Rasheed",short:"Alim",email:MANAGER_EMAILS.alim}];
 let YEAR=2027;
 const types=()=>(S.config&&Array.isArray(S.config.types)&&S.config.types.length)?S.config.types:DEFAULT_TYPES;
 const typeOf=c=>types().find(t=>t.code===c)||{code:c,label:c,color:"#94A3B8",counts:true,def:0};
 const staffOf=id=>S.staff.find(s=>s.id===id);
-let holMap={}, intlMap={}, boList=[], dayIdx={};
+let holMap={}, intlMap={}, boList=[], dayIdx={}, bdMap={};
 
 function buildIndex(){
   holMap={}; intlMap={}; S.holidays.forEach(h=>{if(!h.date)return; if(h.kind==="intl")(intlMap[h.date]=intlMap[h.date]||[]).push(h); else holMap[h.date]=h});
   boList=S.blackouts.filter(b=>b.start&&b.end);
+  bdMap={}; S.staff.forEach(st=>{const m=/^(\d{2})-(\d{2})$/.exec(st.birthday||"");if(m){const d=iso(YEAR,+m[1]-1,+m[2]);(bdMap[d]=bdMap[d]||[]).push(st)}});
   dayIdx={};
   S.leaves.forEach(l=>{ if(!l.start||!l.end)return; const off=new Set(l.off||[]);
     eachDay(l.start,l.end).forEach(d=>{(dayIdx[d]=dayIdx[d]||[]).push({l,off:off.has(d)})});});
@@ -408,7 +473,7 @@ function renderPeople(){
     const b=balances(st)[rr.code]; const left=b?b.ent-b.used:0; const pct=b&&b.ent?Math.max(0,Math.min(100,left/b.ent*100)):0;
     h+=`<button class="pitem ${S.sel===st.id?"on":""}" data-p="${esc(st.id)}"><div class="av" style="background:${avColor(st.id)}">${esc(initials(st.name))}</div>
       <div class="pinfo"><div class="pname">${esc(st.name)}</div><div class="ppos">${esc(st.position||"")}</div><div class="pbar"><b style="width:${pct}%"></b></div></div>
-      <div class="pleft">${b?left:"–"}<small>${esc(rr.code)} left</small></div></button>`;
+      <div class="pleft">${b?left:"–"}<small>${esc(codeOf(rr))} left</small></div></button>`;
   });
   el.innerHTML=h;
 }
@@ -423,14 +488,113 @@ function legend(){
 }
 function renderMain(){
   const m=$("#main"); if(!m) return;
-  let h=`<div class="tabs">${[["cal","Calendar"],["team","Team by month"],["hist","History"]].map(([k,l])=>`<button class="tab ${S.view===k?"on":""}" data-v="${k}">${l}</button>`).join("")}</div>`;
+  let h=`<div class="tabs">${[["plan","Year plan"],["cal","Calendar"],["team","Team by month"],["hist","History"]].map(([k,l])=>`<button class="tab ${S.view===k?"on":""}" data-v="${k}">${l}</button>`).join("")}</div>`;
   if(!S.staff.length&&S.ready.staff) h+=`<div class="card banner">📋 The planner is empty. ${S.isEditor?`<button class="btn pri sm" id="bSeed" style="margin-left:auto">Load team, leave types &amp; holidays</button>`:"A manager needs to sign in and load the starter data."}</div>`;
+  if(S.view==="plan"){ m.innerHTML=h+planView(); bindPlan(); return; }
   if(S.view==="hist") h+=histView();
   else if(S.view==="team") h+=teamView()+legend();
   else h+=(S.sel==="all"?allHero():personHero())+legend()+yearView()+(S.sel==="all"?upcomingAll():personList());
   m.innerHTML=h;
   if(S.view==="hist") resolveNames();
 }
+/* ================= Year plan (annual calendar) ================= */
+function planMatches(){
+  const q=S.q.trim().toLowerCase();
+  if(q) return S.staff.filter(st=>[st.name,st.nick,st.empId].some(v=>String(v||"").toLowerCase().includes(q)));
+  if(S.sel!=="all"&&staffOf(S.sel)) return [staffOf(S.sel)];
+  return null; // everyone
+}
+function planView(){
+  const imp=S.isEditor&&!(S.config&&S.config.sheetImported)?`<div class="card yimp"><span style="font-size:26px">📥</span><div><b>Import your 2027 plan from the Google Sheet</b><br>Adds ${SHEET.leaves.length} vacations, ${Object.values(SHEET.people).filter(p=>p.birthday).length} birthdays, the team outings and the corrected holiday dates. Do this once.</div><button class="btn pri" id="bImp">Import 2027 plan</button></div>`:"";
+  return imp+`<div class="card yp-search"><div class="ysrch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A93A3" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="yq" type="text" enterkeyhint="search" placeholder="Search a name — e.g. Naaim, Afrah, Hamdhoon" value="${esc(S.q)}" autocomplete="off"><button id="yqx" class="${S.q?"":"hidden"}" title="Clear">×</button></div><div class="ychips" id="ychips"></div></div>
+  <div class="card yp" id="ypBody"></div>`;
+}
+function bindPlan(){
+  const inp=$("#yq"), x=$("#yqx");
+  if(inp){inp.oninput=()=>{S.q=inp.value;x.classList.toggle("hidden",!S.q);if(S.q&&S.sel!=="all"){S.sel="all";renderPeople()}drawPlan()};}
+  if(x)x.onclick=()=>{S.q="";inp.value="";x.classList.add("hidden");drawPlan();inp.focus()};
+  const b=$("#bImp"); if(b)b.onclick=importSheet;
+  drawPlan();
+}
+function drawPlan(){
+  const body=$("#ypBody"), chips=$("#ychips"); if(!body)return;
+  const M=planMatches(), ids=M?new Set(M.map(x=>x.id)):null, q=S.q.trim().toLowerCase();
+  // chips
+  if(chips){
+    if(M&&M.length){chips.innerHTML=M.map(st=>{const b=balances(st);const rr=types()[0]&&b[types()[0].code];const n=S.leaves.filter(l=>l.staff===st.id).length;
+      return `<button class="ychip" data-p="${esc(st.id)}"><span class="av" style="background:${avColor(st.id)}">${esc(initials(st.name))}</span><span><b>${esc(st.name)}</b><small>${n} vacation${n===1?"":"s"}${rr?` · ${rr.ent-rr.used} ${esc(codeOf(types()[0]))} days left`:""}${st.birthday?` · 🎂 ${esc(fmtBd(st.birthday))}`:""}</small></span></button>`}).join("");}
+    else if(q) chips.innerHTML=`<span class="hint">No team member matches “${esc(S.q)}”.</span>`;
+    else chips.innerHTML="";
+  }
+  const lvColor=t=>t.code==="RR"?"var(--yp-lv)":`color-mix(in srgb, ${t.color} 45%, white)`;
+  let h=`<div class="yp-title">AIRPORT TEAM ANNUAL CALENDAR ${YEAR}</div><div class="yhead"><div>Month</div><div class="wk">${WD.map(w=>`<span>${w[0]}</span>`).join("")}</div><div>Remarks</div></div>`;
+  for(let m=0;m<12;m++){
+    const first=new Date(YEAR,m,1).getDay(), n=dim(YEAR,m), mS=iso(YEAR,m,1), mE=iso(YEAR,m,n);
+    let cells=WD.map(w=>`<div class="wkh">${w[0]}</div>`).join(""); for(let i=0;i<first;i++)cells+=`<div class="yd e"></div>`;
+    let offCount=0;
+    for(let d=1;d<=n;d++){
+      const ds=iso(YEAR,m,d), cls=["yd"]; let style="", inner=String(d), tip=[];
+      if(dow(ds)===5)cls.push("fri");
+      const ents=(dayIdx[ds]||[]).filter(x=>staffOf(x.l.staff)&&(!ids||ids.has(x.l.staff)));
+      const on=ents.filter(x=>!x.off), bds=(bdMap[ds]||[]).filter(st=>!ids||ids.has(st.id)), hol=holMap[ds], bo=blackoutsOn(ds), it=intlOn(ds);
+      if(bds.length){cls.push("bd");tip.push("🎂 "+bds.map(nick).join(", "));if(on.length)cls.push("also")}
+      else if(hol){cls.push("hol");if(on.length)cls.push("also")}
+      else if(on.length){const t=typeOf(on[0].l.type);cls.push("lv");if(t.code!=="RR")style=`background:${lvColor(t)}`}
+      else if(ents.length){cls.push("lvoff")}
+      if(hol)tip.push(hol.name); if(it.length)tip.push("🌍 "+it.map(x=>x.name).join(", "));
+      if(on.length){tip.push(on.map(x=>nick(staffOf(x.l.staff))).join(", ")+" away");offCount+=on.length}
+      if(bo.length){cls.push("bo");tip.push("⛔ Blackout")}
+      if(on.length>1)inner+=`<span class="n">${on.length}</span>`;
+      if(it.length)inner+=`<span class="i"></span>`;
+      if(ds===todayIso)cls.push("today");
+      cells+=`<div class="${cls.join(" ")}" style="${style}" data-day="${ds}" title="${esc(tip.join(" · "))}">${inner}</div>`;
+    }
+    // remarks
+    const items=[];
+    Object.values(holMap).filter(x=>x.date>=mS&&x.date<=mE).forEach(x=>items.push({k:x.date,c:"var(--yp-hol)",h:`<span class="w">${pad(toD(x.date).getDate())}</span> — ${esc(x.name)}${x.tentative?' <span class="hint">(tbc)</span>':""}`,hit:q&&x.name.toLowerCase().includes(q)}));
+    S.leaves.filter(l=>staffOf(l.staff)&&!(l.end<mS||l.start>mE)&&(!ids||ids.has(l.staff))).forEach(l=>{const t=typeOf(l.type),st=staffOf(l.staff),c=leaveCalc(l);
+      items.push({k:l.start<mS?mS:l.start,c:t.code==="RR"?"var(--yp-lv)":t.color,h:`<span class="w">${esc(nick(st))}</span> ${esc(t.code==="RR"?"AL":t.code)} (${esc(fmtLong(l.start,l.end))}) <span class="hint">${c.counted}d</span>${l.note?` <span class="hint">· ${esc(l.note)}</span>`:""}`,lv:l.id,hit:!!ids&&!!q})});
+    Object.entries(bdMap).filter(([d])=>d>=mS&&d<=mE).forEach(([d,arr])=>arr.filter(st=>!ids||ids.has(st.id)).forEach(st=>items.push({k:d,c:"var(--yp-bd)",h:`🎂 <span class="w">${esc(nick(st))}</span> birthday — ${ord(toD(d).getDate())}`,hit:!!ids&&!!q})));
+    boList.filter(b=>!(b.end<mS||b.start>mE)).forEach(b=>items.push({k:b.start<mS?mS:b.start,c:"#E77B7E",h:`⛔ Blackout ${esc(fmtRange(b.start,b.end))}${b.reason?" — "+esc(b.reason):""}`}));
+    items.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
+    const note=S.config&&S.config.notes&&S.config.notes[String(m+1)];
+    let rem=items.map(x=>`<div class="yr ${x.hit?"hit":""}" ${x.lv?`data-leave="${esc(x.lv)}"`:""} style="${x.lv?"cursor:pointer":""}"><i style="background:${x.c}"></i><span>${x.h}</span></div>`).join("");
+    if(note) rem+=`<div class="yr note"><i style="background:#B7C3D9"></i><span>${esc(note)}</span></div>`;
+    if(!rem) rem=`<span class="yempty">—</span>`;
+    if(S.isEditor) rem+=`<button class="yedit" data-note="${m+1}">${note?"✎ Edit note":"＋ Add note"}</button>`;
+    h+=`<div class="ym"><div class="ymn">${MONTHS[m].toUpperCase()}${offCount?`<small>${offCount} days away</small>`:""}</div><div class="ydays">${cells}</div><div class="yrem">${rem}</div></div>`;
+  }
+  h+=`<div class="ylegend"><span><i style="background:var(--yp-lv)"></i>Annual leave</span><span><i style="background:var(--yp-hol)"></i>Public holiday</span><span><i style="background:var(--yp-bd)"></i>Birthday</span><span><i style="background:repeating-linear-gradient(135deg,#F9D3B2 0 3px,#FDEBDC 3px 6px)"></i>Day off during leave</span><span><i style="box-shadow:inset 0 0 0 2px #E77B7E;background:#fff"></i>Blackout</span><span><i style="background:#fff;position:relative"><b style="position:absolute;top:2px;left:3px;width:5px;height:5px;border-radius:50%;background:#8B6CD9"></b></i>International</span></div>`;
+  body.innerHTML=h;
+  body.querySelectorAll("[data-note]").forEach(b=>b.onclick=e=>{e.stopPropagation();openNote(+b.dataset.note)});
+}
+const ord=n=>n+(n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th");
+const fmtBd=b=>{const m=/^(\d{2})-(\d{2})$/.exec(b||"");return m?ord(+m[2])+" "+MSHORT[+m[1]-1]:""};
+function fmtLong(a,b){const A=toD(a),B=toD(b);return ord(A.getDate())+(A.getMonth()!==B.getMonth()?" "+MSHORT[A.getMonth()]:"")+" – "+ord(B.getDate())+" "+MSHORT[B.getMonth()]}
+function openNote(m){
+  if(!S.isEditor)return; const cur=(S.config&&S.config.notes&&S.config.notes[String(m)])||"";
+  const sc=modal(`<div class="mhd"><h3>${MONTHS[m-1]} note</h3><button class="xbtn" data-close>×</button></div><div class="mbd"><div class="hint">Shown in the Remarks column — e.g. team outings, audits, trainings.</div><textarea class="in" id="nt" rows="3" maxlength="200" placeholder="e.g. Q1 team outing — last week">${esc(cur)}</textarea></div><div class="mft"><span style="flex:1"></span><button class="btn" data-close>Cancel</button><button class="btn pri" id="ntGo">Save</button></div>`);
+  sc.querySelector("#ntGo").onclick=async()=>{const v=sc.querySelector("#nt").value.trim().slice(0,200);if(v===cur){closeModal();return}
+    await save(()=>S.db.collection("config").doc("app").update({notes:{[String(m)]:v}}),"settings",v?`set the ${MONTHS[m-1]} note: “${v}”`:`cleared the ${MONTHS[m-1]} note`)};
+}
+async function importSheet(){
+  if(!S.isEditor)return; const btn=$("#bImp"); if(btn){btn.disabled=true;btn.textContent="Importing…"}
+  try{const b=writeBatch(fs), now=Date.now();
+    const base=S.config&&Array.isArray(S.config.types)?S.config:SEED.config;
+    const T=base.types.map(t=>t.code==="RR"&&/^R&R/i.test(t.label)?{...t,label:"Annual Leave",color:"#F4A261"}:t);
+    b.set(fdoc(fs,"config","app"),{year:base.year||2027,types:T,notes:SHEET.notes,sheetImported:true},{merge:true});
+    SEED.staff.forEach(x=>{const {id,...d}=x;b.set(fdoc(fs,"staff",id),staffOf(id)?(SHEET.people[id]||{}):d,{merge:true})});
+    SHEET.removeHolidays.forEach(id=>b.delete(fdoc(fs,"holidays",id)));
+    SEED.holidays.forEach(x=>{const {id,...d}=x;b.set(fdoc(fs,"holidays",id),d,{merge:true})});
+    let n=0; SHEET.leaves.forEach(x=>{if(S.leaves.some(l=>l.id===x.id))return;const {id,...d}=x;n++;b.set(fdoc(fs,"leaves",id),{...d,createdBy:S.me,createdAt:now,updatedBy:S.me,updatedAt:now})});
+    await b.commit(); toast(`Imported ✓ ${n} vacations, birthdays & notes`);
+    try{await FDB.collection("log").doc(uid()).set({at:now,by:S.me,mgr:S.mgr?S.mgr.short:"",kind:"add",text:`imported the 2027 plan from the Google Sheet (${n} vacations, birthdays, team outings)`})}catch(_){}
+  }catch(e){toast("Import failed: "+(e.code||"try again"),true);if(btn){btn.disabled=false;btn.textContent="Import 2027 plan"}}
+}
+let lastNarrow=window.innerWidth<760;
+window.addEventListener("resize",()=>{const nw=window.innerWidth<760;if(nw!==lastNarrow){lastNarrow=nw;if(S.view==="plan")drawPlan()}});
+
 function allHero(){
   const yr=String(YEAR); const tot=S.leaves.filter(l=>String(l.start).startsWith(yr)).length;
   const hols=S.holidays.filter(x=>String(x.date).startsWith(yr)).length;
@@ -548,7 +712,7 @@ function renderAll(){buildIndex();renderRole();renderPeople();renderMain();const
 
 /* ================= interactions ================= */
 document.addEventListener("click",e=>{
-  const p=e.target.closest("[data-p]"); if(p){S.sel=p.dataset.p;if(S.view==="hist")S.view="cal";renderAll();if(window.innerWidth<900)$("#main").scrollIntoView({behavior:"smooth",block:"start"});return}
+  const p=e.target.closest("[data-p]"); if(p){if(p.closest(".pitem")||p.classList.contains("pitem"))S.q="";S.sel=p.dataset.p;if(S.view==="hist")S.view="cal";if(S.view==="plan"&&e.target.closest(".ychip")){S.q="";S.view="cal"}renderAll();if(window.innerWidth<900)$("#main").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(e.target.closest("#bSeed")){importSeed();return}
   if(e.target.closest("#tIntl")){S.showIntl=!S.showIntl;try{localStorage.setItem("vp_intl",S.showIntl?"1":"0")}catch(_){}renderAll();return}
   const v=e.target.closest("[data-v]"); if(v){S.view=v.dataset.v;renderMain();return}
@@ -576,6 +740,7 @@ function openDay(ds,focusLeave){
   const ents=(dayIdx[ds]||[]).filter(x=>staffOf(x.l.staff)); const hol=holMap[ds]; const bo=blackoutsOn(ds);
   const sc=modal(`<div class="mhd"><h3>${esc(fmtY(ds))}</h3><button class="xbtn" data-close>×</button></div><div class="mbd daypop">
     ${hol?`<div class="alert amber"><span class="ai">🌴</span><div><b>Public holiday</b><br>${esc(hol.name)}${hol.tentative?" (date to be confirmed)":""}</div></div>`:""}
+    ${(bdMap[ds]||[]).map(st=>`<div class="alert" style="background:#FFF0F7;color:#7B2153;border:1px solid #F8CFE2"><span class="ai">🎂</span><div><b>${esc(st.name)}</b>’s birthday</div></div>`).join("")}
     ${(intlMap[ds]||[]).map(x=>`<div class="alert" style="background:#F6F2FF;color:#5B21B6;border:1px solid #E4DAFD"><span class="ai">🌍</span><div><b>International holiday</b><br>${esc(x.name)}${x.region?" · "+esc(x.region):""} — normal working day in the Maldives</div></div>`).join("")}
     ${bo.map(b=>`<div class="alert red"><span class="ai">⛔</span><div><b>Blackout period</b> · ${esc(fmtRange(b.start,b.end))}<br>${esc(b.reason||"No vacations during this period")}</div></div>`).join("")}
     <div><span class="lbl">Who’s away (${ents.filter(x=>!x.off).length})</span>${ents.length?ents.map(x=>{const st=staffOf(x.l.staff),t=typeOf(x.l.type);
@@ -719,12 +884,15 @@ function openSettings(tab){
   if(tab==="staff"){
     B.innerHTML=`<div class="hint">Yearly entitlement per leave type. Remaining days = entitlement − leave days used (days off and public holidays are not deducted).</div>
     <div class="lst">${S.staff.map(s=>`<div class="li" style="flex-wrap:wrap"><span class="av" style="background:${avColor(s.id)};width:34px;height:34px;border-radius:10px;font-size:12px">${esc(initials(s.name))}</span>
-      <div class="grow" style="min-width:180px"><input class="in" data-f="name" data-s="${esc(s.id)}" value="${esc(s.name)}" style="padding:7px 10px;font-weight:700"><div style="display:flex;gap:6px;margin-top:6px"><input class="in" data-f="empId" data-s="${esc(s.id)}" value="${esc(s.empId||"")}" placeholder="ID" style="padding:6px 10px;width:100px"><input class="in" data-f="position" data-s="${esc(s.id)}" value="${esc(s.position||"")}" placeholder="Position" style="padding:6px 10px"></div></div>
+      <div class="grow" style="min-width:180px"><input class="in" data-f="name" data-s="${esc(s.id)}" value="${esc(s.name)}" style="padding:7px 10px;font-weight:700"><div style="display:flex;gap:6px;margin-top:6px"><input class="in" data-f="empId" data-s="${esc(s.id)}" value="${esc(s.empId||"")}" placeholder="ID" style="padding:6px 10px;width:100px"><input class="in" data-f="position" data-s="${esc(s.id)}" value="${esc(s.position||"")}" placeholder="Position" style="padding:6px 10px"></div>
+      <div style="display:flex;gap:6px;margin-top:6px;align-items:center"><input class="in" data-f="nick" data-s="${esc(s.id)}" value="${esc(s.nick||"")}" placeholder="Short name" style="padding:6px 10px;width:130px"><label class="hint" style="display:flex;gap:6px;align-items:center">🎂<input class="in" type="date" data-bd="${esc(s.id)}" value="${s.birthday?YEAR+"-"+esc(s.birthday):""}" style="padding:5px 8px;width:auto"></label></div></div>
       <div class="ent">${types().map(t=>`<label>${esc(t.code)}<input class="in" type="number" min="0" data-ent="${esc(t.code)}" data-s="${esc(s.id)}" value="${s.ent&&s.ent[t.code]!=null?s.ent[t.code]:t.def||0}" style="padding:6px 8px"></label>`).join("")}</div>
       <button class="btn sm dan" data-rm="${esc(s.id)}">Remove</button></div>`).join("")}</div>
     <div class="card" style="padding:14px;box-shadow:none;display:flex;gap:8px;flex-wrap:wrap;align-items:end"><div style="flex:2;min-width:160px"><span class="lbl">New team member</span><input class="in" id="nN" placeholder="Full name"></div><div style="flex:1;min-width:100px"><span class="lbl">ID</span><input class="in" id="nI" placeholder="PA0000"></div><div style="flex:2;min-width:140px"><span class="lbl">Position</span><input class="in" id="nP" placeholder="Airport Executive"></div><button class="btn pri" id="nGo">Add</button></div>`;
     B.querySelectorAll("[data-f]").forEach(inp=>inp.onchange=async()=>{const s=staffOf(inp.dataset.s);const v=inp.value.trim().slice(0,80);if(!s||v===(s[inp.dataset.f]||""))return;
-      await save(()=>S.db.collection("staff").doc(s.id).update({[inp.dataset.f]:v}),"settings",`changed ${inp.dataset.f==="empId"?"ID":inp.dataset.f} of ${s.name} to “${v}”`,true)});
+      await save(()=>S.db.collection("staff").doc(s.id).update({[inp.dataset.f]:v}),"settings",`changed ${inp.dataset.f==="empId"?"ID":inp.dataset.f==="nick"?"short name":inp.dataset.f} of ${s.name} to “${v}”`,true)});
+    B.querySelectorAll("[data-bd]").forEach(inp=>inp.onchange=async()=>{const s=staffOf(inp.dataset.bd);const v=inp.value?inp.value.slice(5):"";if(v===(s.birthday||""))return;
+      await save(()=>S.db.collection("staff").doc(s.id).update({birthday:v}),"settings",v?`set ${s.name}’s birthday to ${fmtBd(v)}`:`removed ${s.name}’s birthday`,true)});
     B.querySelectorAll("[data-ent]").forEach(inp=>inp.onchange=async()=>{const s=staffOf(inp.dataset.s);const v=Math.max(0,Math.min(365,+inp.value||0));
       await save(()=>S.db.collection("staff").doc(s.id).update({ent:{[inp.dataset.ent]:v}}),"settings",`set ${s.name}’s ${inp.dataset.ent} entitlement to ${v} days`,true)});
     B.querySelectorAll("[data-rm]").forEach(b=>{let armed=false;b.onclick=async()=>{if(!armed){armed=true;b.textContent="Confirm";return}const s=staffOf(b.dataset.rm);

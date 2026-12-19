@@ -5,8 +5,8 @@ export const SEED = {
   "types": [
    {
     "code": "RR",
-    "label": "R&R Leave",
-    "color": "#0BA5B9",
+    "label": "Annual Leave",
+    "color": "#F4A261",
     "counts": true,
     "def": 30
    },
@@ -33,7 +33,9 @@ export const SEED = {
    "empId": "PA0056",
    "position": "Airport Operations Manager",
    "order": 1,
-   "ent": {}
+   "ent": {},
+   "nick": "Areef",
+   "birthday": "07-20"
   },
   {
    "id": "alim-ali-rasheed",
@@ -41,7 +43,9 @@ export const SEED = {
    "empId": "PA0152",
    "position": "Airport Team Leader",
    "order": 2,
-   "ent": {}
+   "ent": {},
+   "nick": "Alim",
+   "birthday": "01-08"
   },
   {
    "id": "afrah-areef",
@@ -49,7 +53,9 @@ export const SEED = {
    "empId": "PA0272",
    "position": "Airport Executive",
    "order": 3,
-   "ent": {}
+   "ent": {},
+   "nick": "Afrah",
+   "birthday": "05-25"
   },
   {
    "id": "hunain-hussain",
@@ -57,7 +63,8 @@ export const SEED = {
    "empId": "PA0445",
    "position": "Airport Executive",
    "order": 4,
-   "ent": {}
+   "ent": {},
+   "nick": "Hunain"
   },
   {
    "id": "naaim-nazim",
@@ -65,7 +72,9 @@ export const SEED = {
    "empId": "PA0523",
    "position": "Airport Executive",
    "order": 5,
-   "ent": {}
+   "ent": {},
+   "nick": "Naaim",
+   "birthday": "10-04"
   },
   {
    "id": "akram-ilyas",
@@ -73,7 +82,9 @@ export const SEED = {
    "empId": "PA0528",
    "position": "Airport Executive",
    "order": 6,
-   "ent": {}
+   "ent": {},
+   "nick": "Akram",
+   "birthday": "10-22"
   },
   {
    "id": "lassan-latheef",
@@ -81,7 +92,9 @@ export const SEED = {
    "empId": "PA0717",
    "position": "Airport Executive",
    "order": 7,
-   "ent": {}
+   "ent": {},
+   "nick": "Lassan",
+   "birthday": "09-09"
   },
   {
    "id": "niushau-khaleel",
@@ -89,7 +102,9 @@ export const SEED = {
    "empId": "PA0528",
    "position": "Airport Executive",
    "order": 8,
-   "ent": {}
+   "ent": {},
+   "nick": "Niushau",
+   "birthday": "08-24"
   },
   {
    "id": "abdullah-hamdhoon",
@@ -97,7 +112,9 @@ export const SEED = {
    "empId": "PA0962",
    "position": "Airport Executive",
    "order": 9,
-   "ent": {}
+   "ent": {},
+   "nick": "Hamdhoon",
+   "birthday": "07-05"
   }
  ],
  "holidays": [
@@ -109,8 +126,8 @@ export const SEED = {
    "kind": "mv"
   },
   {
-   "id": "2027-03-10",
-   "date": "2027-03-10",
+   "id": "2027-03-09",
+   "date": "2027-03-09",
    "name": "Eid-ul-Fithr",
    "tentative": true,
    "kind": "mv"
@@ -144,15 +161,15 @@ export const SEED = {
    "kind": "mv"
   },
   {
-   "id": "2027-08-04",
-   "date": "2027-08-04",
+   "id": "2027-08-03",
+   "date": "2027-08-03",
    "name": "National Day",
    "tentative": true,
    "kind": "mv"
   },
   {
-   "id": "2027-08-15",
-   "date": "2027-08-15",
+   "id": "2027-08-14",
+   "date": "2027-08-14",
    "name": "Prophet Muhammad's Birthday",
    "tentative": true,
    "kind": "mv"
@@ -276,5 +293,241 @@ export const SEED = {
    "kind": "intl",
    "region": "Worldwide"
   }
+ ]
+};
+
+// 2027 plan imported from the team's Google Sheet (AIRPORT TEAM ANNUAL CALENDAR 2027).
+export const SHEET = {
+ "leaves": [
+  {
+   "id": "sheet-01",
+   "staff": "niushau-khaleel",
+   "type": "RR",
+   "start": "2027-01-27",
+   "end": "2027-02-11",
+   "off": [
+    "2027-01-29",
+    "2027-02-05"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sheet-02",
+   "staff": "naaim-nazim",
+   "type": "RR",
+   "start": "2027-02-13",
+   "end": "2027-03-06",
+   "off": [
+    "2027-02-19",
+    "2027-02-26",
+    "2027-03-05"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sheet-03",
+   "staff": "alim-ali-rasheed",
+   "type": "RR",
+   "start": "2027-02-22",
+   "end": "2027-03-16",
+   "off": [
+    "2027-02-26",
+    "2027-03-05",
+    "2027-03-12"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sheet-04",
+   "staff": "lassan-latheef",
+   "type": "RR",
+   "start": "2027-03-14",
+   "end": "2027-03-23",
+   "off": [
+    "2027-03-19"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sheet-05",
+   "staff": "abdullah-hamdhoon",
+   "type": "RR",
+   "start": "2027-04-01",
+   "end": "2027-04-08",
+   "off": [
+    "2027-04-02"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sheet-06",
+   "staff": "naaim-nazim",
+   "type": "RR",
+   "start": "2027-05-01",
+   "end": "2027-05-12",
+   "off": [
+    "2027-05-07"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sheet-07",
+   "staff": "hunain-hussain",
+   "type": "RR",
+   "start": "2027-05-20",
+   "end": "2027-06-01",
+   "off": [
+    "2027-05-21",
+    "2027-05-28"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sheet-08",
+   "staff": "akram-ilyas",
+   "type": "RR",
+   "start": "2027-06-01",
+   "end": "2027-06-18",
+   "off": [
+    "2027-06-04",
+    "2027-06-11",
+    "2027-06-18"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sheet-09",
+   "staff": "afrah-areef",
+   "type": "RR",
+   "start": "2027-06-20",
+   "end": "2027-07-05",
+   "off": [
+    "2027-06-25",
+    "2027-07-02"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sheet-10",
+   "staff": "abdullah-hamdhoon",
+   "type": "RR",
+   "start": "2027-07-12",
+   "end": "2027-07-26",
+   "off": [
+    "2027-07-16",
+    "2027-07-23"
+   ],
+   "note": "Plus 5 days casual leave (CL x5)"
+  },
+  {
+   "id": "sheet-11",
+   "staff": "lassan-latheef",
+   "type": "RR",
+   "start": "2027-08-22",
+   "end": "2027-09-14",
+   "off": [
+    "2027-08-27",
+    "2027-09-03",
+    "2027-09-10"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sheet-12",
+   "staff": "hunain-hussain",
+   "type": "RR",
+   "start": "2027-09-15",
+   "end": "2027-10-05",
+   "off": [
+    "2027-09-17",
+    "2027-09-24",
+    "2027-10-01"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sheet-13",
+   "staff": "alim-ali-rasheed",
+   "type": "RR",
+   "start": "2027-10-02",
+   "end": "2027-10-12",
+   "off": [
+    "2027-10-08"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sheet-14",
+   "staff": "afrah-areef",
+   "type": "RR",
+   "start": "2027-10-13",
+   "end": "2027-10-31",
+   "off": [
+    "2027-10-15",
+    "2027-10-22",
+    "2027-10-29"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sheet-15",
+   "staff": "akram-ilyas",
+   "type": "RR",
+   "start": "2027-11-01",
+   "end": "2027-11-17",
+   "off": [
+    "2027-11-05",
+    "2027-11-12"
+   ],
+   "note": ""
+  }
+ ],
+ "people": {
+  "areef-mohamed": {
+   "nick": "Areef",
+   "birthday": "07-20"
+  },
+  "alim-ali-rasheed": {
+   "nick": "Alim",
+   "birthday": "01-08"
+  },
+  "afrah-areef": {
+   "nick": "Afrah",
+   "birthday": "05-25"
+  },
+  "hunain-hussain": {
+   "nick": "Hunain"
+  },
+  "naaim-nazim": {
+   "nick": "Naaim",
+   "birthday": "10-04"
+  },
+  "akram-ilyas": {
+   "nick": "Akram",
+   "birthday": "10-22"
+  },
+  "lassan-latheef": {
+   "nick": "Lassan",
+   "birthday": "09-09"
+  },
+  "niushau-khaleel": {
+   "nick": "Niushau",
+   "birthday": "08-24"
+  },
+  "abdullah-hamdhoon": {
+   "nick": "Hamdhoon",
+   "birthday": "07-05"
+  }
+ },
+ "notes": {
+  "3": "Q1 team outing — last week of March",
+  "5": "Q2 team outing — second week of May",
+  "7": "Q3 team outing — second week of July",
+  "11": "Quarterly team outing — 4th week of November"
+ },
+ "removeHolidays": [
+  "2027-03-10",
+  "2027-08-04",
+  "2027-08-15"
  ]
 };
