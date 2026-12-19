@@ -6,7 +6,7 @@ export const SEED = {
    {
     "code": "RR",
     "label": "Annual Leave",
-    "color": "#F4A261",
+    "color": "#FF6D01",
     "counts": true,
     "def": 30
    },

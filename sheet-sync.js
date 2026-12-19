@@ -111,7 +111,7 @@ export function parseSheet(rows, opts) {
   if (mc < 0) { out.warnings.push("Couldn't find the MONTH and Remarks columns."); return out; }
 
   const who = staffMatcher(opts.staff || []);
-  const codes = (opts.types || []).map(t => String(t.code).toLowerCase()).filter(c => c && c !== "al");
+  const codes = (opts.types || []).map(t => String(t.code).toLowerCase()).filter(c => c && c !== "al" && c !== "rr");
   let month = -1; const notes = {};
   for (let i = start; i < rows.length; i++) {
     const r = rows[i]; const mv = String(r[mc] || "").trim();
@@ -144,7 +144,8 @@ export function parseSheet(rows, opts) {
         if (!rg || rg.err) { out.warnings.push(`${MFULL[month][0].toUpperCase() + MFULL[month].slice(1)}: couldn't read the dates in “${line}”`); continue; }
         const toks = line.toLowerCase().match(/[a-z]+/g) || [];
         const tc = codes.find(c => toks.includes(c));
-        const type = tc ? (opts.types.find(t => String(t.code).toLowerCase() === tc).code) : "RR";
+        const ann = (opts.types || []).find(t => /^(al|rr)$/i.test(t.code) || /annual/i.test(t.label || ""));
+        const type = tc ? (opts.types.find(t => String(t.code).toLowerCase() === tc).code) : (ann ? ann.code : "RR");
         out.leaves.push({ staff: st.id, type, start: rg.start, end: rg.end, note });
         continue;
       }

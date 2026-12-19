@@ -433,6 +433,33 @@ body.anim .ym{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
 body.plan .top{max-width:1132px}
 @media (max-width:900px){body.plan .top{width:calc(100% - 16px)}}
 @media (max-width:480px){.tabs{width:100%;justify-content:space-between}.tab{padding:9px 10px;font-size:12.5px}}
+
+/* =================== Google Sheet colours =================== */
+:root{--yp-lv:#FF6D01;--yp-hol:#38761D;--yp-bd:#FF00FF;--yp-month:#17324D}
+.sw.hol{background:#38761D;box-shadow:none}
+.d.hol{background:#38761D;box-shadow:none;color:#fff}
+.d.hol .dot{display:none}
+.d.bdd{background:#FF00FF!important;color:#fff!important}
+.tl th.hol{background:#38761D;color:#fff}
+.tl td.c.hol{background:#38761D;color:#fff}
+.alert.amber .ai+div b{color:inherit}
+/* year plan in sheet colours, glass finish */
+.yp-title{background:linear-gradient(120deg,#17324D,#24486B);border-bottom:0}
+.yp-title h2{background:none;-webkit-background-clip:initial;background-clip:initial;color:#fff}
+.yp-key{color:#fff}
+.yhead{background:#17324D;color:#DCE6F2;border-bottom:0}
+.ymn{background:linear-gradient(160deg,#17324D,#22446A)!important;color:#fff!important;text-shadow:none!important;border-right:0}
+.ymn small{color:#C9D6E6}
+.yd.lv{background:linear-gradient(180deg,#FF8A33,#FF6D01);color:#2B1300;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.yd.hol{background:linear-gradient(180deg,#4A8A2D,#38761D);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.yd.bd{background:linear-gradient(180deg,#FF4DFF,#FF00FF);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.yd.lvoff{background:repeating-linear-gradient(135deg,rgba(255,109,1,.55) 0 3px,rgba(255,224,200,.9) 3px 6px);color:#2B1300}
+.yd.also::after{background:#FF6D01;box-shadow:0 0 0 1px #fff}
+.ym:nth-child(odd of .ym){background:rgba(237,241,245,.55)}
+.ylegend i{box-shadow:none}
+.bdc .cake{background:rgba(255,255,255,.8)}
+.tl td.nm{background:rgba(255,255,255,.92)}
+@media (max-width:760px){.tl td.nm{min-width:96px}}
 </style>
 </head>
 <body>
@@ -505,8 +532,9 @@ const avColor=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const todayIso=fromD(new Date());
 function toast(msg,err){const t=document.createElement("div");t.className="toast"+(err?" err":"");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
-const codeOf=t=>t&&t.code==="RR"&&/annual/i.test(t.label||"")?"AL":(t?t.code:"");
-const nick=st=>st?(st.nick||shortName(st.name)):"?";
+const codeOf=t=>t&&isAnnual(t)?"AL":(t?t.code:"");
+const NPRE=new Set(["mohamed","mohammed","mohammad","muhammad","ibrahim","abdullah","ahmed","ali","aminath","fathimath"]);
+const nick=st=>{if(!st)return "?";if(st.nick)return st.nick;const w=String(st.name||"").split(/\s+/).filter(Boolean);return w.find(x=>!NPRE.has(x.toLowerCase()))||w[0]||"?"};
 function shortName(n){const p=String(n||"").split(/\s+/);return p.length>2?p[0]+" "+p[p.length-1]:n}
 
 /* ---- flexible date range parser ---- */
@@ -547,8 +575,19 @@ const S={config:null,staff:[],leaves:[],holidays:[],blackouts:[],log:[],sel:"all
   isEditor:false,isOwner:false,canEdit:false,mgr:null,me:null,user:null,db:null,ready:{},names:{},showIntl:true,dl:null};
 const MANAGERS=[{id:"areef",name:"Areef Mohamed",short:"Areef",email:MANAGER_EMAILS.areef},{id:"alim",name:"Mohamed Alim Ali Rasheed",short:"Alim",email:MANAGER_EMAILS.alim}];
 let YEAR=2027;
-const types=()=>(S.config&&Array.isArray(S.config.types)&&S.config.types.length)?S.config.types:DEFAULT_TYPES;
-const typeOf=c=>types().find(t=>t.code===c)||{code:c,label:c,color:"#94A3B8",counts:true,def:0};
+const rawTypes=()=>(S.config&&Array.isArray(S.config.types)&&S.config.types.length)?S.config.types:DEFAULT_TYPES;
+const types=()=>rawTypes().map(t=>isAnnual(t)&&(!t.color||OLD_ANNUAL.includes(t.color))?{...t,color:SC.lv}:t);
+const SC={lv:"#FF6D01",hol:"#38761D",bd:"#FF00FF",navy:"#17324D"}; // colours from the team's Google Sheet
+const isAnnual=t=>t&&(/^(AL|RR)$/i.test(t.code)||/annual/i.test(t.label||""));
+const annualType=()=>types().find(isAnnual)||types()[0];
+const OLD_ANNUAL=["#0BA5B9","#F4A261","#0ba5b9","#f4a261"];
+function typeOf(c){
+  let t=types().find(x=>x.code===c);
+  if(!t&&/^(AL|RR)$/i.test(c||""))t=annualType();
+  if(!t)return {code:c,label:c,color:"#94A3B8",counts:true,def:0};
+  if(isAnnual(t)&&(!t.color||OLD_ANNUAL.includes(t.color)))t={...t,color:SC.lv};
+  return t;
+}
 const staffOf=id=>S.staff.find(s=>s.id===id);
 let holMap={}, intlMap={}, boList=[], dayIdx={}, bdMap={};
 
@@ -571,8 +610,8 @@ function leaveCalc(l){
 function balances(st){
   const out={};
   types().forEach(t=>{const ent=(st&&st.ent&&st.ent[t.code]!=null)?+st.ent[t.code]:+(t.def||0);out[t.code]={ent,used:0,t}});
-  S.leaves.filter(l=>l.staff===st.id).forEach(l=>{ if(!out[l.type])return; if(String(l.start).slice(0,4)!=String(YEAR)&&String(l.end).slice(0,4)!=String(YEAR))return;
-    out[l.type].used+=leaveCalc(l).counted;});
+  S.leaves.filter(l=>l.staff===st.id).forEach(l=>{ const k=typeOf(l.type).code; if(!out[k])return; if(String(l.start).slice(0,4)!=String(YEAR)&&String(l.end).slice(0,4)!=String(YEAR))return;
+    out[k].used+=leaveCalc(l).counted;});
   return out;
 }
 
@@ -587,7 +626,7 @@ function renderRole(){
   const mt=$("#bMeT"); if(mt) mt.textContent=S.mgr?S.mgr.short:"Me";
 }
 function renderPeople(){
-  const el=$("#plist"); const rr=types()[0];
+  const el=$("#plist"); const rr=annualType();
   let h=`<button class="pitem ${S.sel==="all"?"on":""}" data-p="all"><div class="av" style="background:linear-gradient(135deg,#0B4F6C,#14B8C8)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5M15 14.5c2.6-.3 4.8 1.2 5.6 4"/></svg></div><div class="pinfo"><div class="pname">Everyone</div><div class="ppos">${S.staff.length} team members · full year</div></div></button>`;
   S.staff.forEach(st=>{
     const b=balances(st)[rr.code]; const left=b?b.ent-b.used:0; const pct=b&&b.ent?Math.max(0,Math.min(100,left/b.ent*100)):0;
@@ -647,12 +686,12 @@ function drawPlan(){
   const M=planMatches(), ids=M?new Set(M.map(x=>x.id)):null, q=S.q.trim().toLowerCase();
   // chips
   if(chips){
-    if(M&&M.length){chips.innerHTML=M.map(st=>{const b=balances(st);const rr=types()[0]&&b[types()[0].code];const n=S.leaves.filter(l=>l.staff===st.id).length;
-      return `<button class="ychip" data-p="${esc(st.id)}"><span class="av" style="background:${avColor(st.id)}">${esc(initials(st.name))}</span><span><b>${esc(st.name)}</b><small>${n} vacation${n===1?"":"s"}${rr?` · ${rr.ent-rr.used} ${esc(codeOf(types()[0]))} days left`:""}${st.birthday?` · 🎂 ${esc(fmtBd(st.birthday))}`:""}</small></span></button>`}).join("");}
+    if(M&&M.length){chips.innerHTML=M.map(st=>{const b=balances(st);const at=annualType();const rr=at&&b[at.code];const n=S.leaves.filter(l=>l.staff===st.id).length;
+      return `<button class="ychip" data-p="${esc(st.id)}"><span class="av" style="background:${avColor(st.id)}">${esc(initials(st.name))}</span><span><b>${esc(st.name)}</b><small>${n} vacation${n===1?"":"s"}${rr?` · ${rr.ent-rr.used} ${esc(codeOf(at))} days left`:""}${st.birthday?` · 🎂 ${esc(fmtBd(st.birthday))}`:""}</small></span></button>`}).join("");}
     else if(q) chips.innerHTML=`<span class="hint">No team member matches “${esc(S.q)}”.</span>`;
     else chips.innerHTML="";
   }
-  const lvColor=t=>t.code==="RR"?"var(--yp-lv)":`color-mix(in srgb, ${t.color} 45%, white)`;
+  const lvColor=t=>isAnnual(t)?"var(--yp-lv)":`color-mix(in srgb, ${t.color} 45%, white)`;
   let h=`<div class="yp-title"><h2>AIRPORT TEAM ANNUAL CALENDAR ${YEAR}</h2><div class="yp-key"><span><i style="background:var(--yp-lv)"></i>Annual leave</span><span><i style="background:var(--yp-hol)"></i>Public holiday</span><span><i style="background:var(--yp-bd)"></i>Birthday</span></div></div><div class="yhead"><div class="mo">Month</div><div class="wk">${WD.map(w=>`<span>${w[0]}</span>`).join("")}</div><div>Remarks</div></div>`;
   for(let m=0;m<12;m++){
     const first=new Date(YEAR,m,1).getDay(), n=dim(YEAR,m), mS=iso(YEAR,m,1), mE=iso(YEAR,m,n);
@@ -665,7 +704,7 @@ function drawPlan(){
       const on=ents.filter(x=>!x.off), bds=(bdMap[ds]||[]).filter(st=>!ids||ids.has(st.id)), hol=holMap[ds], bo=blackoutsOn(ds), it=intlOn(ds);
       if(bds.length){cls.push("bd");tip.push("🎂 "+bds.map(nick).join(", "));if(on.length)cls.push("also")}
       else if(hol){cls.push("hol");if(on.length)cls.push("also")}
-      else if(on.length){const t=typeOf(on[0].l.type);cls.push("lv");if(t.code!=="RR")style=`background:${lvColor(t)}`}
+      else if(on.length){const t=typeOf(on[0].l.type);cls.push("lv");if(!isAnnual(t))style=`background:${lvColor(t)}`}
       else if(ents.length){cls.push("lvoff")}
       if(hol)tip.push(hol.name); if(it.length)tip.push("🌍 "+it.map(x=>x.name).join(", "));
       if(on.length){tip.push(on.map(x=>nick(staffOf(x.l.staff))).join(", ")+" away");offCount+=on.length}
@@ -679,7 +718,7 @@ function drawPlan(){
     const items=[];
     Object.values(holMap).filter(x=>x.date>=mS&&x.date<=mE).forEach(x=>items.push({k:x.date,c:"var(--yp-hol)",h:`<span class="w">${pad(toD(x.date).getDate())}</span> — ${esc(x.name)}${x.tentative?' <span class="hint">(tbc)</span>':""}`,hit:q&&x.name.toLowerCase().includes(q)}));
     S.leaves.filter(l=>staffOf(l.staff)&&!(l.end<mS||l.start>mE)&&(!ids||ids.has(l.staff))).forEach(l=>{const t=typeOf(l.type),st=staffOf(l.staff),c=leaveCalc(l);
-      items.push({k:l.start<mS?mS:l.start,c:t.code==="RR"?"var(--yp-lv)":t.color,h:`<span class="w">${esc(nick(st))}</span> ${esc(t.code==="RR"?"AL":t.code)} (${esc(fmtLong(l.start,l.end))}) <span class="hint">${c.counted}d</span>${l.note?` <span class="hint">· ${esc(l.note)}</span>`:""}`,lv:l.id,hit:!!ids&&!!q})});
+      items.push({k:l.start<mS?mS:l.start,c:isAnnual(t)?"var(--yp-lv)":t.color,h:`<span class="w">${esc(nick(st))}</span> ${esc(codeOf(t))} (${esc(fmtLong(l.start,l.end))}) <span class="hint">${c.counted}d</span>${l.note?` <span class="hint">· ${esc(l.note)}</span>`:""}`,lv:l.id,hit:!!ids&&!!q})});
     Object.entries(bdMap).filter(([d])=>d>=mS&&d<=mE).forEach(([d,arr])=>arr.filter(st=>!ids||ids.has(st.id)).forEach(st=>items.push({k:d,c:"var(--yp-bd)",h:`🎂 <span class="w">${esc(nick(st))}</span> birthday — ${ord(toD(d).getDate())}`,hit:!!ids&&!!q})));
     boList.filter(b=>!(b.end<mS||b.start>mE)).forEach(b=>items.push({k:b.start<mS?mS:b.start,c:"#E77B7E",h:`⛔ Blackout ${esc(fmtRange(b.start,b.end))}${b.reason?" — "+esc(b.reason):""}`}));
     items.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
@@ -779,7 +818,7 @@ function planSync(P){
   for(let m=1;m<=12;m++){const v=P.notes[m]||P.notes[String(m)]||""; if(v)notes[m]=v;
     if(v&&cur[m]!==v)sum.notes.push({m,v}); else if(!v&&cur[m])sum.notesDel.push({m,v:cur[m]});}
   const base=S.config&&Array.isArray(S.config.types)?S.config:SEED.config;
-  const T=base.types.map(t=>t.code==="RR"&&/^R&R/i.test(t.label)?{...t,label:"Annual Leave",color:"#F4A261"}:t);
+  const T=base.types.map(t=>t.code==="RR"&&/^R&R/i.test(t.label)?{...t,label:"Annual Leave",color:"#FF6D01"}:t);
   ops.push(["c","config","app",{year:base.year||P.year||YEAR,types:T,notes,sheetImported:true,sheetSyncedAt:now}]);
   const n=k=>sum[k].length;
   return {ops,sum,changes:n("add")+n("upd")+n("del")+n("bd")+n("bdDel")+n("hol")+n("holDel")+n("notes")+n("notesDel")};
@@ -839,7 +878,7 @@ async function importSheet(){
   if(!S.isEditor)return; const btn=$("#bImp"); if(btn){btn.disabled=true;btn.textContent="Importing…"}
   try{const b=writeBatch(fs), now=Date.now();
     const base=S.config&&Array.isArray(S.config.types)?S.config:SEED.config;
-    const T=base.types.map(t=>t.code==="RR"&&/^R&R/i.test(t.label)?{...t,label:"Annual Leave",color:"#F4A261"}:t);
+    const T=base.types.map(t=>t.code==="RR"&&/^R&R/i.test(t.label)?{...t,label:"Annual Leave",color:"#FF6D01"}:t);
     b.set(fdoc(fs,"config","app"),{year:base.year||2027,types:T,notes:SHEET.notes,sheetImported:true},{merge:true});
     SEED.staff.forEach(x=>{const {id,...d}=x;b.set(fdoc(fs,"staff",id),staffOf(id)?(SHEET.people[id]||{}):d,{merge:true})});
     SHEET.removeHolidays.forEach(id=>b.delete(fdoc(fs,"holidays",id)));
@@ -886,15 +925,16 @@ function yearView(){
       const ents=dayIdx[ds]||[];
       if(per){
         const e=ents.find(x=>x.l.staff===S.sel);
+        if(bdMap[ds]&&bdMap[ds].some(x=>x.id===S.sel)){cls.push("bdd");title.push("🎂 Birthday")}
         if(e){ const t=typeOf(e.l.type); cnt+=e.off?0:1;
           if(e.off){cls.push("lvoff");title.push("Day off")} else if(hol){/* holiday inside leave */ style=`box-shadow:inset 0 0 0 2px ${t.color}`;}
-          else {cls.push("lv");style=`background:${t.color}`;title.push(t.label)}
+          else {cls.push("lv");style=`background:${t.color};color:${isAnnual(t)?"#2B1300":"#fff"}`;title.push(t.label)}
           if(bo.length&&!e.off) cls.push("warn");
         }
       } else {
         const on=ents.filter(x=>!x.off&&staffOf(x.l.staff));
         if(on.length){ cnt+=on.length; const a=.18+.62*Math.min(1,on.length/Math.max(2,maxOff*.5));
-          if(!hol) style=`background:rgba(11,143,163,${a.toFixed(2)});color:${a>.45?"#fff":"var(--ink)"}`;
+          if(!hol) style=`background:rgba(255,109,1,${a.toFixed(2)});color:${a>.5?"#fff":"var(--ink)"}`;
           inner+=`<span class="cnt">${on.length}</span>`; title.push(on.length+" off");
           if(bo.length) cls.push("warn");
         }
@@ -939,11 +979,11 @@ function teamView(){
     return `<th class="${c.join(" ")}" title="${esc([holMap[ds]?holMap[ds].name:"",intlOn(ds).map(x=>"🌍 "+x.name).join(", "),blackoutsOn(ds).map(b=>"Blackout: "+(b.reason||"")).join(", ")].filter(Boolean).join(" · "))}">${toD(ds).getDate()}</th>`}).join("")+`</tr></thead><tbody>`;
   const sums=days.map(()=>0);
   S.staff.forEach(st=>{
-    h+=`<tr><td class="nm"><div><span class="av" style="background:${avColor(st.id)}">${esc(initials(st.name))}</span>${esc(shortName(st.name))}</div></td>`;
+    h+=`<tr><td class="nm"><div><span class="av" style="background:${avColor(st.id)}">${esc(initials(st.name))}</span><span><b>${esc(nick(st))}</b></span></div></td>`;
     days.forEach((ds,i)=>{const e=(dayIdx[ds]||[]).find(x=>x.l.staff===st.id); const cls=["c"];if(dow(ds)===5)cls.push("fri");
       let style="",txt="";
       if(e){ cls.push("click"); const t=typeOf(e.l.type);
-        if(e.off){cls.push("off");txt="off"} else if(holMap[ds]){cls.push("hol");txt="PH";style=`box-shadow:inset 0 0 0 2px ${t.color};color:#9A6500`} else {style=`background:${t.color}`;txt=esc(t.code);sums[i]++}
+        if(e.off){cls.push("off");txt="off"} else if(holMap[ds]){cls.push("hol");txt="PH"} else {style=`background:${t.color};color:${isAnnual(t)?"#2B1300":"#fff"}`;txt=esc(codeOf(t));sums[i]++}
       } else if(holMap[ds]) cls.push("hol");
       h+=`<td class="${cls.join(" ")}" style="${style}" ${e?`data-leave="${esc(e.l.id)}" data-dd="${ds}"`:`data-day="${ds}"`} title="${e?esc(typeOf(e.l.type).label+" · "+fmtRange(e.l.start,e.l.end)):""}">${txt==="off"?"":txt}</td>`});
     h+=`</tr>`;
@@ -1251,7 +1291,7 @@ function loadScript(src){return new Promise((ok,no)=>{const s=document.createEle
 async function getExcelJS(){if(window.ExcelJS)return window.ExcelJS;
   try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js")}catch(e){await loadScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js")}
   return window.ExcelJS}
-const XLS_FILL={RR:"FF00FFFF",PH:"FFFFFF00",DIL:"FFFF00FF"};
+const XLS_FILL={RR:"FFFF6D01",AL:"FFFF6D01",PH:"FFFFFF00",DIL:"FFC026D3"};
 const argb=hex=>"FF"+String(hex||"#999999").replace("#","").toUpperCase().padEnd(6,"0").slice(0,6);
 async function exportExcel(){
   const btn=$("#bXls"); btn.disabled=true; toast("Preparing Excel…");
@@ -1273,7 +1313,7 @@ async function exportExcel(){
       for(let d=1;d<=n;d++){const ds=iso(YEAR,m,d), c=col(3+d-1);
         const w=ws.getCell(c+"5"); w.value=WD[dow(ds)][0]; const nn=ws.getCell(c+"6"); nn.value=d;
         [w,nn].forEach(x=>{x.font=font({bold:dow(ds)===5});x.alignment={horizontal:"center"};x.border=B});
-        if(holMap[ds]){[w,nn].forEach(x=>x.fill=fill("FFFFE599"));nn.note=holMap[ds].name}
+        if(holMap[ds]){[w,nn].forEach(x=>{x.fill=fill("FF38761D");x.font=font({bold:true,color:{argb:"FFFFFFFF"}})});nn.note=holMap[ds].name}
         else if(blackoutsOn(ds).length){[w,nn].forEach(x=>x.fill=fill("FFF4CCCC"));nn.note="Blackout: "+blackoutsOn(ds).map(b=>b.reason||"").join(", ")}
       }
       S.staff.forEach((st,i)=>{const r=7+i;
@@ -1281,7 +1321,8 @@ async function exportExcel(){
         cells.forEach(([c,v])=>{const x=ws.getCell(c+r);x.value=v;x.font=font();x.border=B});
         for(let d=1;d<=n;d++){const ds=iso(YEAR,m,d),x=ws.getCell(col(3+d-1)+r);x.border=B;x.alignment={horizontal:"center"};x.font=font({size:8});
           const e=(dayIdx[ds]||[]).find(z=>z.l.staff===st.id);
-          if(e&&!e.off&&!holMap[ds]){const code=e.l.type; const t=typeOf(code); x.value=code; x.fill=fill(XLS_FILL[code]||argb(t.color));}
+          if(e&&!e.off&&!holMap[ds]){const t=typeOf(e.l.type); x.value=codeOf(t); x.fill=fill(isAnnual(t)?"FFFF6D01":(XLS_FILL[t.code]||argb(t.color)));}
+          else if((bdMap[ds]||[]).some(z=>z.id===st.id)){x.value="🎂";x.fill=fill("FFFF00FF")}
         }
       });
       // planned leave & requests
@@ -1292,7 +1333,7 @@ async function exportExcel(){
       boList.filter(b=>!(b.end<mS||b.start>mE)).forEach(b=>items.push(`⛔ Blackout: ${fmtRange(b.start,b.end)}${b.reason?" — "+b.reason:""}`));
       items.forEach(txt=>{r++;ws.mergeCells(`D${r}:S${r}`);const x=ws.getCell("D"+r);x.value=txt;x.font=font();ws.getRow(r).height=25.5;x.alignment={vertical:"middle",wrapText:true}});
       // legend
-      r+=2; const lg=[...types().map(t=>[t.code,t.label,XLS_FILL[t.code]||argb(t.color)]),["","Maldives public holiday (header)","FFFFE599"],["","Blackout (header)","FFF4CCCC"]];
+      r+=2; const lg=[...types().map(t=>[codeOf(t),t.label,isAnnual(t)?"FFFF6D01":(XLS_FILL[t.code]||argb(t.color))]),["","Public holiday (header)","FF38761D"],["🎂","Birthday","FFFF00FF"],["","Blackout (header)","FFF4CCCC"]];
       lg.forEach(([c,l,f])=>{const a=ws.getCell("B"+r);a.value=c||"";a.fill=fill(f);a.font=font({bold:true});a.alignment={horizontal:"center"};a.border=B;const b=ws.getCell("C"+r);b.value=l;b.font=font();r++});
     }
     // balances sheet
